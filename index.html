@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120a2a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>RHYTHM LEGENDS</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-story" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 19a2 2 0 0 1 2-2h14M8 7h8M8 11h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5v-17Z" fill="currentColor"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="16.5" cy="15" r="3" fill="currentColor"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16.5-1 4.5 4.5-1L20 7.5 16.5 4 4 16.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m14.5 6 3.5 3.5" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z" fill="currentColor"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9.5 9.2c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1.1 1.7-2.5 2-2.5.8-2.5 2 1.1 2 2.5 2 2.5-.8 2.5-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="3.5" width="5" height="17" rx="1.5" fill="currentColor"/><rect x="14" y="3.5" width="5" height="17" rx="1.5" fill="currentColor"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4V9Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4V9Z" fill="currentColor"/><path d="m16 9 5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3.5h6V6M6.5 6l1 14h9l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <canvas id="menu-canvas" aria-hidden="true"></canvas>
+    <div id="menu-vignette" aria-hidden="true"></div>
+    <div id="menu-beams" aria-hidden="true"></div>
+
+    <section class="screen active" id="screen-title">
+      <div class="title-wrap">
+        <div class="title-kicker">NEON CITY PRESENTS</div>
+        <h1 class="logo" aria-label="Rhythm Legends">
+          <span class="logo-rhythm" data-text="RHYTHM">RHYTHM</span>
+          <span class="logo-legends" data-text="LEGENDS">LEGENDS</span>
+        </h1>
+        <p class="tagline">Four lanes. Six legends. One stage.</p>
+        <button id="btn-start" class="btn btn-primary btn-xl"><svg><use href="#i-play"/></svg><span>Press Start</span></button>
+        <div class="title-foot"><span>Original music</span><span>Original legends</span><span>Touch ready</span></div>
+      </div>
+      <div class="title-badge">★ FNF-inspired rhythm battle ★</div>
+    </section>
+
+    <section class="screen" id="screen-menu">
+      <header class="topbar">
+        <button class="mini-logo" data-go="title" aria-label="Title screen">RHYTHM <b>LEGENDS</b></button>
+        <div class="top-stats">
+          <span class="stat-pill"><svg><use href="#i-star"/></svg><b id="menu-stars">0</b></span>
+          <span class="stat-pill coin"><svg><use href="#i-coin"/></svg><b id="menu-coins">0</b></span>
+          <button class="icon-btn" id="btn-mute" aria-label="Toggle sound"><svg><use href="#i-volume"/></svg></button>
+        </div>
+      </header>
+      <div class="menu-grid">
+        <nav class="menu-nav" aria-label="Main menu">
+          <button class="nav-btn nav-story" data-go="story">
+            <span class="nav-icon"><svg><use href="#i-story"/></svg></span>
+            <span class="nav-copy"><b>Story Mode</b><small>Battle through the Neon City saga</small></span>
+            <span class="nav-arrow">›</span>
+          </button>
+          <button class="nav-btn nav-freeplay" data-go="freeplay">
+            <span class="nav-icon"><svg><use href="#i-note"/></svg></span>
+            <span class="nav-copy"><b>Freeplay</b><small>All tracks, four difficulties</small></span>
+            <span class="nav-arrow">›</span>
+          </button>
+          <button class="nav-btn nav-editor" data-go="editor">
+            <span class="nav-icon"><svg><use href="#i-edit"/></svg></span>
+            <span class="nav-copy"><b>Beatmap Studio</b><small>Create and share your own charts</small></span>
+            <span class="nav-arrow">›</span>
+          </button>
+          <button class="nav-btn nav-legends" data-go="legends">
+            <span class="nav-icon"><svg><use href="#i-star"/></svg></span>
+            <span class="nav-copy"><b>Legends</b><small>Characters, stages and unlocks</small></span>
+            <span class="nav-arrow">›</span>
+          </button>
+          <button class="nav-btn nav-options" data-go="options">
+            <span class="nav-icon"><svg><use href="#i-gear"/></svg></span>
+            <span class="nav-copy"><b>Options</b><small>Tune the beat to your style</small></span>
+            <span class="nav-arrow">›</span>
+          </button>
+        </nav>
+        <aside class="menu-side">
+          <div class="player-card">
+            <div class="player-card-glow"></div>
+            <canvas id="menu-avatar" width="220" height="280" aria-hidden="true"></canvas>
+            <div class="player-card-copy">
+              <span class="eyebrow">Selected legend</span>
+              <b id="menu-char-name">Riff</b>
+              <small id="menu-char-tag">The Neon Songbird</small>
+            </div>
+          </div>
+          <div class="tip-card">
+            <span class="eyebrow">Legend tip</span>
+            <p id="menu-tip">Chain perfect hits to fill your combo and keep the crowd on your side.</p>
+          </div>
+        </aside>
+      </div>
+      <footer class="menu-foot">
+        <div class="story-progress"><span>STORY</span><div class="progress-track"><i id="menu-progress-fill"></i></div><b id="menu-progress">0 / 5</b></div>
+        <div class="version">v1.0 · ORIGINAL SOUNDTRACK</div>
+      </footer>
+    </section>
+
+    <section class="screen" id="screen-story">
+      <header class="page-head">
+        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
+        <div class="page-title"><span class="eyebrow">The Neon City Saga</span><h2>Story Mode</h2></div>
+        <div class="head-badge"><svg><use href="#i-star"/></svg><b id="story-stars">0</b></div>
+      </header>
+      <div class="story-banner">
+        <div class="story-banner-copy">
+          <span class="eyebrow">Season One</span>
+          <h3>Rise of the Rhythm Core</h3>
+          <p>Six legends. One city that forgot how to sing. Battle through the neon night and reignite the beat.</p>
+        </div>
+        <div class="story-banner-art" aria-hidden="true"><span>♪</span><span>♫</span><span>♬</span></div>
+      </div>
+      <div class="story-map" id="story-map"></div>
+    </section>
+
+    <section class="screen" id="screen-freeplay">
+      <header class="page-head">
+        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
+        <div class="page-title"><span class="eyebrow">Jukebox</span><h2>Freeplay</h2></div>
+        <div class="head-badge"><svg><use href="#i-star"/></svg><b id="freeplay-stars">0</b></div>
+      </header>
+      <div class="freeplay-layout">
+        <div class="song-list" id="song-list"></div>
+        <aside class="song-detail" id="song-detail">
+          <div class="detail-cover-wrap"><canvas id="detail-cover" width="440" height="220"></canvas><span class="cover-tag" id="detail-tag">SYNTHWAVE</span></div>
+          <div class="detail-heading">
+            <div><h3 id="detail-title">Neon Dawn</h3><p id="detail-artist">Riff vs Vex</p></div>
+            <div class="detail-bpm"><b id="detail-bpm">112</b><small>BPM</small></div>
+          </div>
+          <div class="diff-tabs" id="diff-tabs"></div>
+          <div class="best-row">
+            <div><span class="eyebrow">Best score</span><b id="detail-best">—</b></div>
+            <div><span class="eyebrow">Rank</span><b id="detail-rank">—</b></div>
+            <div class="detail-stars" id="detail-stars"></div>
+          </div>
+          <div class="toggle-row">
+            <div><b>AI Auto Player</b><small>Watch the legends perform</small></div>
+            <button class="switch" id="auto-toggle" role="switch" aria-checked="false"><i></i></button>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-primary btn-play" id="btn-play"><svg><use href="#i-play"/></svg><span>Play</span></button>
+            <button class="btn btn-ghost" id="btn-detail-char"><svg><use href="#i-star"/></svg><span id="detail-char-label">Riff</span></button>
+          </div>
+          <div class="detail-lock hidden" id="detail-lock"><svg><use href="#i-lock"/></svg><span>Clear the story to unlock this track.</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-editor">
+      <header class="page-head">
+        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
+        <div class="page-title"><span class="eyebrow">Make some noise</span><h2>Beatmap Studio</h2></div>
+        <div class="head-badge"><svg><use href="#i-note"/></svg><b id="editor-count">0</b></div>
+      </header>
+      <div id="editor-home">
+        <div class="editor-hero">
+          <div>
+            <span class="eyebrow">Original chart creator</span>
+            <h3>Build your own legend</h3>
+            <p>Place arrows on a 16th-note grid, preview the beat, then take it to the stage. Your songs are saved on this device.</p>
+          </div>
+          <button class="btn btn-primary btn-xl" id="btn-new-song"><span class="plus">+</span><span>New Song</span></button>
+        </div>
+        <div class="custom-song-list" id="custom-song-list"></div>
+      </div>
+      <div id="editor-workspace" class="hidden">
+        <div class="editor-meta">
+          <label class="field grow"><span>Song name</span><input id="ed-name" maxlength="28" value="My Anthem" /></label>
+          <label class="field"><span>BPM</span><input id="ed-bpm" type="number" min="60" max="220" step="1" value="120" /></label>
+          <label class="field"><span>Bars</span><select id="ed-bars"><option>8</option><option selected>16</option><option>24</option><option>32</option><option>48</option></select></label>
+          <label class="field"><span>Style</span><select id="ed-style"><option value="synthwave">Synthwave</option><option value="pop">Bubble Pop</option><option value="electro">Electro</option><option value="future">Future Bass</option><option value="dnb">Drum &amp; Bass</option><option value="chip">Chiptune</option></select></label>
+        </div>
+        <div class="editor-toolbar">
+          <div class="diff-tabs compact" id="ed-diffs"></div>
+          <button class="tool-btn" id="ed-play"><svg><use href="#i-play"/></svg><span>Preview</span></button>
+          <button class="tool-btn active" id="ed-hold"><span class="hold-glyph">▬</span><span>Hold notes</span></button>
+          <button class="tool-btn" id="ed-clear"><svg><use href="#i-trash"/></svg><span>Clear</span></button>
+          <div class="tool-note" id="ed-note-count">0 notes</div>
+          <label class="tool-zoom"><span>Zoom</span><input id="ed-zoom" type="range" min="1" max="4" step="1" value="2" /></label>
+        </div>
+        <div class="editor-canvas-wrap"><canvas id="editor-canvas"></canvas></div>
+        <div class="editor-scroll-row">
+          <span class="eyebrow">Timeline</span>
+          <input id="ed-scroll" type="range" min="0" max="100" step="1" value="0" />
+        </div>
+        <div class="editor-footer">
+          <p class="hint">Tap or drag across the grid to place arrows. Tap an existing arrow to remove it. Holds are placed as one-beat tails.</p>
+          <div class="editor-footer-actions">
+            <button class="btn btn-ghost" id="ed-save">Save Chart</button>
+            <button class="btn btn-primary" id="ed-test"><svg><use href="#i-play"/></svg><span>Test Play</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-legends">
+      <header class="page-head">
+        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
+        <div class="page-title"><span class="eyebrow">Hall of fame</span><h2>Legends</h2></div>
+        <div class="head-badge coin"><svg><use href="#i-coin"/></svg><b id="legends-coins">0</b></div>
+      </header>
+      <div class="legend-tabs" id="legend-tabs">
+        <button class="tab active" data-tab="characters">Characters</button>
+        <button class="tab" data-tab="stages">Stages</button>
+      </div>
+      <div class="legend-grid" id="legend-grid"></div>
+      <p class="legend-hint" id="legend-hint">Earn stars in Story Mode to unlock new playable legends. Coins unlock the rarest acts.</p>
+    </section>
+
+    <section class="screen" id="screen-options">
+      <header class="page-head">
+        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
+        <div class="page-title"><span class="eyebrow">Fine tuning</span><h2>Options</h2></div>
+        <div class="head-badge"><svg><use href="#i-gear"/></svg></div>
+      </header>
+      <div class="options-grid">
+        <div class="option-card">
+          <h3>Audio</h3>
+          <label class="slider-row"><span>Master volume <b id="val-master">80%</b></span><input id="opt-master" type="range" min="0" max="100" value="80" /></label>
+          <label class="slider-row"><span>Music <b id="val-music">75%</b></span><input id="opt-music" type="range" min="0" max="100" value="75" /></label>
+          <label class="slider-row"><span>Effects <b id="val-sfx">70%</b></span><input id="opt-sfx" type="range" min="0" max="100" value="70" /></label>
+        </div>
+        <div class="option-card">
+          <h3>Gameplay</h3>
+          <label class="slider-row"><span>Note speed <b id="val-speed">1.0×</b></span><input id="opt-speed" type="range" min="60" max="220" value="100" /></label>
+          <label class="slider-row"><span>Audio offset <b id="val-offset">0 ms</b></span><input id="opt-offset" type="range" min="-200" max="200" value="0" /></label>
+          <div class="switch-row"><div><b>Downscroll</b><small>Arrows fall from the top</small></div><button class="switch" id="opt-downscroll" role="switch"><i></i></button></div>
+          <div class="switch-row"><div><b>AI Auto Player</b><small>Remember my last choice</small></div><button class="switch" id="opt-auto" role="switch"><i></i></button></div>
+        </div>
+        <div class="option-card">
+          <h3>Controls &amp; display</h3>
+          <label class="slider-row"><span>Touch button size <b id="val-ctrl">100%</b></span><input id="opt-ctrl" type="range" min="70" max="150" value="100" /></label>
+          <div class="switch-row"><div><b>Touch controls</b><small>On-screen arrows while playing</small></div><select id="opt-touch" class="mini-select"><option value="auto">Auto</option><option value="on">Always</option><option value="off">Never</option></select></div>
+          <div class="switch-row"><div><b>Reduced motion</b><small>Calmer backgrounds and effects</small></div><button class="switch" id="opt-motion" role="switch"><i></i></button></div>
+          <div class="switch-row"><div><b>Hit sounds</b><small>Soft ticks on every hit</small></div><button class="switch" id="opt-hitsound" role="switch"><i></i></button></div>
+        </div>
+        <div class="option-card danger-card">
+          <h3>Data</h3>
+          <p class="option-note">Progress, unlocked legends and custom songs are stored on this device. Clearing data cannot be undone.</p>
+          <button class="btn btn-danger" id="btn-reset">Reset all progress</button>
+          <button class="btn btn-ghost" id="btn-fullscreen">Toggle fullscreen</button>
+        </div>
+        <div class="option-card help-card">
+          <h3>How to play</h3>
+          <p><b>Keyboard:</b> Arrow keys or W A S D. Hold <b>Esc</b> to pause. Press <b>A</b> in a pause menu to toggle auto play.</p>
+          <p><b>Touch:</b> Tap the four arrow pads at the bottom. Keep your thumb held for golden hold notes.</p>
+          <p>Hit arrows as they cross the receptors. Perfect timing builds combo and health. Miss too many and the crowd turns on you.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-results">
+      <div class="results-bg" aria-hidden="true"></div>
+      <div class="results-card">
+        <div class="results-top">
+          <div class="rank-wrap"><div class="rank-letter" id="res-rank">S</div><div class="rank-glow"></div></div>
+          <div class="results-heading">
+            <span class="eyebrow" id="res-kicker">Song cleared</span>
+            <h2 id="res-title">Neon Dawn</h2>
+            <p id="res-sub">Riff vs Vex · Normal</p>
+          </div>
+          <div class="res-stars" id="res-stars">★★★</div>
+        </div>
+        <div class="results-stats">
+          <div><span>Score</span><b id="res-score">0</b></div>
+          <div><span>Accuracy</span><b id="res-acc">0%</b></div>
+          <div><span>Max combo</span><b id="res-combo">0</b></div>
+          <div><span>Best combo</span><b id="res-best">0</b></div>
+        </div>
+        <div class="judge-breakdown" id="res-judges"></div>
+        <div class="results-reward" id="res-reward">+0 coins</div>
+        <div class="results-actions">
+          <button class="btn btn-ghost" id="res-retry">Retry</button>
+          <button class="btn btn-ghost" id="res-list">Song List</button>
+          <button class="btn btn-primary" id="res-continue">Continue</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="dialogue" class="overlay hidden">
+    <div class="dialogue-stage">
+      <canvas id="dialogue-left" width="360" height="440" aria-hidden="true"></canvas>
+      <canvas id="dialogue-right" width="360" height="440" aria-hidden="true"></canvas>
+    </div>
+    <div class="dialogue-box">
+      <div class="dialogue-name" id="dialogue-name">VEX</div>
+      <p class="dialogue-text" id="dialogue-text"></p>
+      <div class="dialogue-controls">
+        <button class="btn btn-ghost small" id="dialogue-skip">Skip</button>
+        <button class="btn btn-primary small" id="dialogue-next">Next <span>›</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-root" class="hidden">
+    <canvas id="game-canvas"></canvas>
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-score"><span>SCORE</span><b id="hud-score">0</b></div>
+        <div class="health-wrap">
+          <canvas class="hud-face player" id="hud-face-player" width="64" height="64"></canvas>
+          <div class="health-track"><div class="health-fill" id="health-fill"></div><div class="health-shine"></div></div>
+          <canvas class="hud-face opponent" id="hud-face-opponent" width="64" height="64"></canvas>
+        </div>
+        <div class="hud-acc"><span>ACCURACY</span><b id="hud-acc">100%</b></div>
+      </div>
+      <div class="hud-song"><span id="hud-song-title">NEON DAWN</span><small id="hud-song-meta">NORMAL</small></div>
+      <div class="hud-combo hidden" id="hud-combo"><b id="hud-combo-num">0</b><span>COMBO</span></div>
+      <div class="hud-judge" id="hud-judge"></div>
+      <div class="hud-auto hidden" id="hud-auto">AUTO PLAY</div>
+      <button class="pause-btn" id="btn-pause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+    </div>
+    <div id="touch-controls" class="hidden">
+      <button class="touch-pad lane-0" data-lane="0" aria-label="Left"><span>◀</span></button>
+      <button class="touch-pad lane-1" data-lane="1" aria-label="Down"><span>▼</span></button>
+      <button class="touch-pad lane-2" data-lane="2" aria-label="Up"><span>▲</span></button>
+      <button class="touch-pad lane-3" data-lane="3" aria-label="Right"><span>▶</span></button>
+    </div>
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="pause-card">
+        <span class="eyebrow">Take a breath</span>
+        <h2>Paused</h2>
+        <div class="pause-song" id="pause-song">Neon Dawn · Normal</div>
+        <button class="btn btn-primary" id="pause-resume">Resume</button>
+        <button class="btn btn-ghost" id="pause-restart">Restart</button>
+        <div class="switch-row"><div><b>AI Auto Player</b><small>Let the legend take over</small></div><button class="switch" id="pause-auto" role="switch"><i></i></button></div>
+        <button class="btn btn-ghost" id="pause-quit">Quit to menu</button>
+      </div>
+    </div>
+    <div id="game-overlay" class="game-overlay hidden">
+      <div class="overlay-word" id="overlay-word">DEFEAT</div>
+      <div class="overlay-sub" id="overlay-sub">The crowd goes quiet...</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="confirm-modal" class="overlay hidden">
+    <div class="confirm-card">
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p id="confirm-text">This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
