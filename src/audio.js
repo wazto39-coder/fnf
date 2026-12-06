@@ -27,6 +27,9 @@ export class AudioEngine {
     this.muted = false;
     this.lastSongTime = 0;
     this.token = 0;
+    this.bufferSource = null;
+    this.usingBuffer = false;
+    this.bufferDuration = 0;
   }
 
   async ensure() {
@@ -127,8 +130,40 @@ export class AudioEngine {
     this.startAt = this.ctx.currentTime + (opts.leadIn ?? 0.12);
     this.active = true;
     this.paused = false;
+    this.usingBuffer = false;
     this.lastSongTime = 0;
     this.token++;
+  }
+
+  startBuffer(buffer, opts = {}) {
+    if (!this.ctx || !buffer) return false;
+    this.stop();
+    this.events = [];
+    this.nextIndex = 0;
+    this.loopMs = 0;
+    this.startAt = this.ctx.currentTime + (opts.leadIn ?? 0.12);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(this.musicBus);
+    src.start(this.startAt);
+    this.bufferSource = src;
+    this.bufferDuration = buffer.duration;
+    this.usingBuffer = true;
+    this.active = true;
+    this.paused = false;
+    this.lastSongTime = 0;
+    this.token++;
+    this.track(src);
+    return true;
+  }
+
+  async decodeAudio(arrayBuffer) {
+    if (!(await this.ensure())) return null;
+    try {
+      return await this.ctx.decodeAudioData(arrayBuffer);
+    } catch {
+      return null;
+    }
   }
 
   getSongTime() {
@@ -142,7 +177,7 @@ export class AudioEngine {
   isPlaying() { return this.active && !this.paused; }
 
   tick() {
-    if (!this.ctx || !this.active || this.paused || this.ctx.state !== 'running') return;
+    if (!this.ctx || !this.active || this.paused || this.usingBuffer || this.ctx.state !== 'running') return;
     const horizon = (this.ctx.currentTime - this.startAt) + 0.38;
     let guard = 0;
     while (guard++ < 600) {
@@ -178,6 +213,9 @@ export class AudioEngine {
       try { src.stop(); } catch {}
     }
     this.sources.clear();
+    this.bufferSource = null;
+    this.usingBuffer = false;
+    this.bufferDuration = 0;
     this.events = [];
     this.nextIndex = 0;
   }
@@ -394,6 +432,47 @@ export class AudioEngine {
       }
       default: break;
     }
+  }
+
+  playVoice(voice, midi, when = 0, vel = 0.6, pan = 0) {
+    if (!this.ctx || !voice) return;
+    const ctx = this.ctx;
+    const t = Math.max(when || ctx.currentTime + 0.001, ctx.currentTime + 0.001);
+    const freq = midiToFreq(midi);
+    const dur = 0.16;
+    const base = 0.055 * (voice.gain ?? 0.8) * clamp(vel, 0, 1.5);
+    const o = ctx.createOscillator();
+    o.type = voice.wave || 'triangle';
+    o.frequency.setValueAtTime(freq, t);
+    if (voice.vibrato > 0) {
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 4.6 + (voice.vibrato || 0) * 0.2;
+      const lg = ctx.createGain();
+      lg.gain.value = (voice.vibrato || 0) * 2.2;
+      lfo.connect(lg); lg.connect(o.detune);
+      lfo.start(t); lfo.stop(t + dur + 0.08);
+      this.track(lfo);
+    }
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.setValueAtTime(voice.filter || 1800, t);
+    f.Q.value = 1.1;
+    const g = ctx.createGain();
+    this.perc(g, t, base, dur, 0.006);
+    o.connect(f); f.connect(g);
+    this.route(g, { pan, reverb: 0.12, bus: 'music' });
+    o.start(t); o.stop(t + dur + 0.08);
+    this.track(o);
+    // a quiet octave harmonic gives each voice a little character
+    const o2 = ctx.createOscillator();
+    o2.type = voice.wave || 'triangle';
+    o2.frequency.setValueAtTime(freq * 2, t);
+    const g2 = ctx.createGain();
+    this.perc(g2, t, base * 0.28, dur * 0.7, 0.004);
+    o2.connect(g2);
+    this.route(g2, { pan: pan * 0.6, reverb: 0.08, bus: 'music' });
+    o2.start(t); o2.stop(t + dur * 0.75);
+    this.track(o2);
   }
 
   sfx(name) {
