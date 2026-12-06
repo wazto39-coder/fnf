@@ -26,6 +26,10 @@ export const STAGES = {
     id: 'arcade', name: 'Static Arcade', songId: 'static-dreams', tag: 'CHIPTUNE',
     a: '#080a20', b: '#1b2a6b', glow: '#7dff8e', accent: '#35e4ff',
   },
+  haunt: {
+    id: 'haunt', name: 'Orpheum Theatre', songId: 'phantom-phrase', tag: 'SPOOKY',
+    a: '#0a0612', b: '#241033', glow: '#a86bff', accent: '#7dff8e',
+  },
 };
 
 export const STAGE_LIST = Object.values(STAGES);
@@ -91,6 +95,14 @@ const SCENERY = {
   arenaSparks: (() => {
     const rng = mulberry32(222);
     return Array.from({ length: 30 }, () => ({ x: rng(), y: rng(), p: rng() * TAU, s: 0.4 + rng() }));
+  })(),
+  hauntDust: (() => {
+    const rng = mulberry32(4242);
+    return Array.from({ length: 38 }, () => ({ x: rng(), y: rng() * 0.75, p: rng() * TAU, s: 0.4 + rng() * 1.2 }));
+  })(),
+  hauntMasks: (() => {
+    const rng = mulberry32(5151);
+    return Array.from({ length: 5 }, () => ({ x: 0.08 + rng() * 0.84, y: 0.12 + rng() * 0.3, s: 0.7 + rng() * 0.7, p: rng() * TAU }));
   })(),
 };
 
@@ -566,6 +578,166 @@ function drawEclipse(ctx, w, h, t, beat, reduced) {
   }
 }
 
+function drawHaunt(ctx, w, h, t, beat, reduced) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#05030a');
+  sky.addColorStop(0.45, '#160a25');
+  sky.addColorStop(1, '#2b1036');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+  // dusty spotlight wash
+  glowCircle(ctx, w * 0.5, h * 0.34, Math.min(w, h) * 0.55, '#a86bff', 0.13 + beat * 0.05);
+  glowCircle(ctx, w * 0.5, h * 0.62, Math.min(w, h) * 0.4, '#7dff8e', 0.05 + beat * 0.03);
+
+  // proscenium arch
+  const archX = w * 0.06, archW = w * 0.88, archTop = h * 0.05, archBottom = h * 0.8;
+  ctx.strokeStyle = '#24102f';
+  ctx.lineWidth = Math.max(14, w * 0.025);
+  ctx.beginPath();
+  ctx.moveTo(archX, archBottom);
+  ctx.lineTo(archX, archTop + h * 0.08);
+  ctx.quadraticCurveTo(w / 2, archTop - h * 0.04, archX + archW, archTop + h * 0.08);
+  ctx.lineTo(archX + archW, archBottom);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 176, 58, 0.4)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(archX + w * 0.02, archBottom);
+  ctx.lineTo(archX + w * 0.02, archTop + h * 0.1);
+  ctx.quadraticCurveTo(w / 2, archTop, archX + archW - w * 0.02, archTop + h * 0.1);
+  ctx.lineTo(archX + archW - w * 0.02, archBottom);
+  ctx.stroke();
+
+  // back wall panels
+  ctx.fillStyle = 'rgba(30, 14, 46, 0.45)';
+  for (let i = 0; i < 5; i++) {
+    const pw = w * 0.13;
+    const px = w * 0.18 + i * pw * 1.15;
+    ctx.fillRect(px, h * 0.18, pw * 0.9, h * 0.56);
+  }
+
+  // chandelier
+  ctx.save();
+  ctx.translate(w * 0.5, h * 0.02);
+  ctx.strokeStyle = 'rgba(255, 176, 58, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, h * 0.09); ctx.stroke();
+  for (let i = -3; i <= 3; i++) {
+    const x = i * w * 0.022;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.09); ctx.quadraticCurveTo(x * 1.6, h * 0.13, x, h * 0.15); ctx.stroke();
+    const flick = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 7 + i * 2.3));
+    glowCircle(ctx, x, h * 0.15, w * 0.012, '#ffcf7a', 0.25 * flick);
+    ctx.fillStyle = '#ffe6a8';
+    ctx.beginPath(); ctx.arc(x, h * 0.15, Math.max(1.2, w * 0.0028), 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+
+  // velvet curtains
+  const curtain = (side) => {
+    const cw = w * 0.3;
+    const x0 = side < 0 ? 0 : w;
+    const sway = reduced ? 0 : Math.sin(t * 0.7 + side) * w * 0.004;
+    const grad = ctx.createLinearGradient(x0, 0, x0 + side * -cw, 0);
+    grad.addColorStop(0, '#2b0a24');
+    grad.addColorStop(0.5, '#5c1235');
+    grad.addColorStop(1, '#21081e');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x0, 0);
+    ctx.lineTo(x0 - side * cw, 0);
+    ctx.quadraticCurveTo(x0 - side * cw * 0.7, h * 0.42, x0 - side * (cw * 0.32 + sway), h * 0.7);
+    ctx.quadraticCurveTo(x0 - side * cw * 0.18, h * 0.8, x0, h * 0.86);
+    ctx.closePath(); ctx.fill();
+    // folds
+    ctx.strokeStyle = 'rgba(255, 120, 160, 0.16)';
+    ctx.lineWidth = 2;
+    for (let i = 1; i <= 4; i++) {
+      const fx = x0 - side * cw * (i / 5);
+      ctx.beginPath();
+      ctx.moveTo(fx, 0);
+      ctx.quadraticCurveTo(fx - side * cw * 0.06, h * 0.4, x0 - side * (cw * 0.3 + sway), h * 0.66);
+      ctx.stroke();
+    }
+    // gold tie
+    ctx.strokeStyle = 'rgba(255, 176, 58, 0.5)';
+    ctx.lineWidth = Math.max(2, w * 0.004);
+    ctx.beginPath();
+    ctx.moveTo(x0 - side * cw * 0.22, h * 0.57);
+    ctx.quadraticCurveTo(x0 - side * cw * 0.42, h * 0.6, x0 - side * cw * 0.5, h * 0.66);
+    ctx.stroke();
+  };
+  curtain(-1);
+  curtain(1);
+
+  // floating masks
+  for (const m of SCENERY.hauntMasks) {
+    const x = m.x * w + Math.sin(t * 0.4 + m.p) * (reduced ? 0 : 10);
+    const y = m.y * h + Math.cos(t * 0.5 + m.p) * (reduced ? 0 : 8);
+    const s = m.s * Math.min(w, h) * 0.018;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(t * 0.3 + m.p) * 0.2);
+    ctx.fillStyle = 'rgba(240, 232, 255, 0.7)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s, s * 1.3, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#1a0a20';
+    ctx.beginPath(); ctx.arc(-s * 0.32, -s * 0.18, s * 0.16, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * 0.32, -s * 0.18, s * 0.16, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(26, 10, 32, 0.7)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, s * 0.15, s * 0.3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.restore();
+  }
+
+  // stage floor
+  const floorY = h * 0.78;
+  const floor = ctx.createLinearGradient(0, floorY, 0, h);
+  floor.addColorStop(0, '#1c0d24');
+  floor.addColorStop(1, '#090410');
+  ctx.fillStyle = floor; ctx.fillRect(0, floorY, w, h - floorY);
+  ctx.strokeStyle = 'rgba(255, 176, 58, 0.16)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= 12; i++) {
+    const x = (i / 12) * w;
+    ctx.beginPath(); ctx.moveTo(w / 2 + (x - w / 2) * 0.2, floorY); ctx.lineTo(x, h); ctx.stroke();
+  }
+  for (let i = 1; i <= 4; i++) {
+    const y = floorY + (h - floorY) * (i / 5) * (i / 5);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+
+  // ghost light on a stand
+  const gx = w * 0.5, gy = h * 0.62;
+  const pulse = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.4));
+  glowCircle(ctx, gx, gy, Math.min(w, h) * 0.13 * pulse, '#7dff8e', 0.22 + beat * 0.08);
+  ctx.strokeStyle = 'rgba(220, 255, 220, 0.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(gx, gy + h * 0.04); ctx.lineTo(gx, h * 0.78); ctx.stroke();
+  ctx.fillStyle = 'rgba(190, 255, 200, 0.8)';
+  ctx.beginPath(); ctx.ellipse(gx, gy, w * 0.014, h * 0.022, 0, 0, TAU); ctx.fill();
+
+  // footlights
+  for (let i = 0; i < 9; i++) {
+    const x = w * (0.12 + i * 0.095);
+    const flick = 0.5 + 0.5 * Math.sin(t * 4 + i * 1.7);
+    glowCircle(ctx, x, h * 0.785, w * 0.02, i % 2 ? '#ffb03a' : '#a86bff', 0.18 + flick * 0.12);
+    ctx.fillStyle = i % 2 ? '#ffd98a' : '#d8b6ff';
+    ctx.beginPath(); ctx.arc(x, h * 0.785, Math.max(1.5, w * 0.0025), 0, TAU); ctx.fill();
+  }
+
+  // dust motes
+  if (!reduced) {
+    for (const d of SCENERY.hauntDust) {
+      const x = ((d.x * w + Math.sin(t * 0.25 * d.s + d.p) * w * 0.03) % w + w) % w;
+      const y = ((d.y * h - t * 8 * d.s) % (h * 0.8) + h * 0.8) % (h * 0.8);
+      ctx.globalAlpha = 0.15 + 0.3 * (0.5 + 0.5 * Math.sin(t * 1.5 + d.p));
+      ctx.fillStyle = '#e9d8ff';
+      ctx.beginPath(); ctx.arc(x, y, 1 + d.s, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
 function drawArcade(ctx, w, h, t, beat, reduced) {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, '#05061a');
@@ -651,6 +823,7 @@ export function drawStage(ctx, stageId, w, h, time = 0, beat = 0, reduced = fals
   else if (id === 'arena') drawArena(ctx, w, h, time, beat, reduced);
   else if (id === 'garden') drawGarden(ctx, w, h, time, beat, reduced);
   else if (id === 'eclipse') drawEclipse(ctx, w, h, time, beat, reduced);
+  else if (id === 'haunt') drawHaunt(ctx, w, h, time, beat, reduced);
   else drawArcade(ctx, w, h, time, beat, reduced);
 
   // stage floor shade for readability

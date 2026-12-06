@@ -87,6 +87,30 @@ export const SONGS = [
     desc: 'A bonus signal from a machine that refuses to power down.',
     bonus: true,
   },
+  {
+    id: 'echo-chamber', title: 'Echo Chamber', artist: 'Riff vs Echo', opponent: 'echo',
+    stage: 'garden', bpm: 118, bars: 32, genre: 'Dream Pop', tag: 'DREAM POP',
+    mood: 'Every note comes back a little brighter.',
+    key: 53, scale: 'major', chords: [CH.Fmaj, CH.Cmaj, CH.Dmaj, CH.Amin],
+    drums: 'future', leadWave: 'triangle', altWave: 'sine', bassWave: 'triangle', padWave: 'sine', arpWave: 'triangle',
+    desc: 'Echo loops the garden melody into a duet under the fireflies.',
+  },
+  {
+    id: 'phantom-phrase', title: 'Phantom Phrase', artist: 'Riff vs Nyx', opponent: 'nyx',
+    stage: 'haunt', bpm: 138, bars: 32, genre: 'Haunted Cabaret', tag: 'SPOOKY',
+    mood: 'The theatre is empty. The curtains are not.',
+    key: 49, scale: 'minor', chords: [CH.Csm, CH.Amin, CH.E, CH.B],
+    drums: 'electro', leadWave: 'sawtooth', altWave: 'triangle', bassWave: 'square', padWave: 'sawtooth', arpWave: 'triangle',
+    desc: 'A ghost light flickers over the abandoned Orpheum stage.',
+  },
+  {
+    id: 'encore', title: 'Encore', artist: 'Riff vs Golden Riff', opponent: 'gold',
+    stage: 'arena', bpm: 160, bars: 36, genre: 'Festival Trap', tag: 'SHOWTIME',
+    mood: 'One more song. One more chance to be legendary.',
+    key: 52, scale: 'minor', chords: [CH.Em, CH.C, CH.Dmaj, CH.B],
+    drums: 'dnb', leadWave: 'sawtooth', altWave: 'square', bassWave: 'sawtooth', padWave: 'sawtooth', arpWave: 'square',
+    desc: 'Golden Riff returns for the encore of a lifetime.',
+  },
 ];
 
 export const SONG_BY_ID = Object.fromEntries(SONGS.map(s => [s.id, s]));

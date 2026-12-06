@@ -73,6 +73,19 @@ export const CHARACTERS = {
 
 export const CHARACTER_LIST = Object.values(CHARACTERS);
 
+/* Per-character synth voices: the same note sounds different depending on who sings it. */
+export const CHARACTER_VOICES = {
+  riff:  { wave: 'sawtooth', root: 64, filter: 2200, vibrato: 5, gain: 0.9 },
+  vex:   { wave: 'triangle', root: 52, filter: 1400, vibrato: 4, gain: 0.85 },
+  mochi: { wave: 'square',   root: 76, filter: 3200, vibrato: 7, gain: 0.7 },
+  bolt:  { wave: 'square',   root: 48, filter: 1100, vibrato: 2, gain: 0.8 },
+  luna:  { wave: 'sine',     root: 69, filter: 2600, vibrato: 6, gain: 0.8 },
+  nyx:   { wave: 'sawtooth', root: 45, filter: 900,  vibrato: 3, gain: 0.9 },
+  echo:  { wave: 'triangle', root: 60, filter: 1800, vibrato: 4, gain: 0.85 },
+  glitch:{ wave: 'square',   root: 55, filter: 2400, vibrato: 9, gain: 0.65 },
+  gold:  { wave: 'sawtooth', root: 67, filter: 2800, vibrato: 5, gain: 0.9 },
+};
+
 /* ---------- low level helpers ---------- */
 const OUTLINE = 'rgba(18, 9, 32, 0.9)';
 
@@ -493,16 +506,34 @@ function poseHands(dir, t, singing) {
   }
 }
 
+function victoryHands(kind, t) {
+  const sway = Math.sin(t * 3.2) * 4;
+  if (kind > 0) {
+    return {
+      L: [[-30, -140], [-58, -172], [-46 + sway, -214]],
+      R: [[30, -140], [58, -172], [46 - sway, -214]],
+    };
+  }
+  return {
+    L: [[-30, -140], [-46, -104], [-32 + sway * 0.5, -72]],
+    R: [[30, -140], [46, -104], [32 - sway * 0.5, -72]],
+  };
+}
+
 export function drawCharacter(ctx, charId, x, y, scale, facing, anim = {}) {
   const cfg = CHARACTERS[charId] || CHARACTERS.riff;
   const t = anim.time || 0;
   const dir = anim.dir ?? -1;
-  const sing = clamp(anim.sing || 0, 0, 1);
+  const victory = clamp(anim.victory || 0, -1, 1);
+  let sing = clamp(anim.sing || 0, 0, 1);
+  if (victory > 0) sing = Math.max(sing, 0.75);
   const hurt = clamp(anim.hurt || 0, 0, 1);
   const bounce = anim.bounce || 0;
   const seed = (hashString(charId) % 100) / 100;
-  const bob = Math.sin(t * 2.7 + seed * 6) * 2.2 + bounce * 4;
-  const lean = (dir === 0 ? -0.05 : dir === 3 ? 0.05 : 0) + Math.sin(t * 1.9 + seed) * 0.012;
+  const victoryHop = victory > 0 ? Math.abs(Math.sin(t * 5.4)) * 9 : 0;
+  const bob = Math.sin(t * 2.7 + seed * 6) * 2.2 + bounce * 4 + victoryHop + (victory < 0 ? -5 : 0);
+  const lean = (dir === 0 ? -0.05 : dir === 3 ? 0.05 : 0) + Math.sin(t * 1.9 + seed) * 0.012
+    + victory * 0.035 + (victory < 0 ? -0.08 : 0);
   const shakeX = hurt > 0 ? Math.sin(t * 46) * 4 * hurt : 0;
 
   ctx.save();
@@ -603,7 +634,7 @@ export function drawCharacter(ctx, charId, x, y, scale, facing, anim = {}) {
   }
 
   // arms
-  const hands = poseHands(dir, t, sing);
+  const hands = victory > 0 ? victoryHands(1, t) : victory < 0 ? victoryHands(-1, t) : poseHands(dir, t, sing);
   const sleeve = cfg.outfit === 'armor' ? shade(cfg.shirt, -12) : cfg.shirt;
   for (const side of ['L', 'R']) {
     const pts = hands[side];
@@ -616,8 +647,8 @@ export function drawCharacter(ctx, charId, x, y, scale, facing, anim = {}) {
   outlinedRound(ctx, -11, -158, 22, 18, 7, cfg.skinShade);
   ctx.save();
   ctx.translate(0, -190);
-  ctx.rotate(Math.sin(t * 2.1 + seed) * 0.018 + sing * 0.03);
-  drawHeadLocal(ctx, cfg, t, { ...anim, sing, hurt, dir }, seed);
+  ctx.rotate(Math.sin(t * 2.1 + seed) * 0.018 + sing * 0.03 + victory * 0.04 + (victory < 0 ? -0.1 : 0));
+  drawHeadLocal(ctx, cfg, t, { ...anim, sing, hurt, dir, victory }, seed);
   ctx.restore();
 
   // sparkle aura while singing

@@ -1,5 +1,5 @@
 import { clamp, TAU, formatNumber, fillRound, hexToRgba, shade } from './util.js';
-import { drawCharacter, drawCharacterHead, LANE_COLORS } from './characters.js';
+import { drawCharacter, drawCharacterHead, LANE_COLORS, CHARACTER_VOICES } from './characters.js';
 import { drawStage } from './stages.js';
 import { DIFFICULTY_META } from './songs.js';
 
@@ -92,6 +92,10 @@ export class RhythmGame {
     this.playerChar = opts.playerChar || 'riff';
     this.stageId = opts.stageId || this.def.stage;
     this.auto = !!(opts.auto ?? this.settings.auto);
+    this.practice = !!opts.practice;
+    this.playerVoice = CHARACTER_VOICES[this.playerChar] || CHARACTER_VOICES.riff;
+    this.opponentVoice = CHARACTER_VOICES[this.def.opponent] || CHARACTER_VOICES.vex;
+    this.practiceHintShown = false;
     this.offsetMs = this.settings.offset || 0;
     this.speed = clamp(this.settings.speed || 1, 0.6, 2.2);
     this.travelMs = 1500 / this.speed;
@@ -161,6 +165,7 @@ export class RhythmGame {
       songTitle: document.getElementById('hud-song-title'),
       songMeta: document.getElementById('hud-song-meta'),
       autoBadge: document.getElementById('hud-auto'),
+      practiceBadge: document.getElementById('hud-practice'),
       pauseOverlay: document.getElementById('pause-overlay'),
       pauseSong: document.getElementById('pause-song'),
       pauseAuto: document.getElementById('pause-auto'),
@@ -199,7 +204,11 @@ export class RhythmGame {
     const meta = DIFFICULTY_META[this.difficulty] || DIFFICULTY_META.normal;
     this.el.songMeta.textContent = `${meta.label.toUpperCase()} · ${this.def.artist || 'RHYTHM LEGENDS'}`;
     this.el.autoBadge.classList.toggle('hidden', !this.auto);
-    this.el.pauseSong.textContent = `${this.def.title} · ${meta.label}`;
+    if (this.el.practiceBadge) {
+      this.el.practiceBadge.classList.toggle('hidden', !this.practice);
+      this.el.practiceBadge.textContent = 'PRACTICE · NO FAIL';
+    }
+    this.el.pauseSong.textContent = `${this.def.title} · ${meta.label}${this.practice ? ' · Practice' : ''}`;
     this.el.pauseAuto.setAttribute('aria-checked', this.auto ? 'true' : 'false');
     this.el.pauseOverlay.classList.add('hidden');
     this.el.gameOverlay.classList.add('hidden');
@@ -207,7 +216,8 @@ export class RhythmGame {
     this.el.hud.classList.remove('hidden');
     this.updateHUD(true);
     this.drawFaces();
-    this.audio.startSong(this.song.events, { leadIn: 0.14 });
+    if (this.song.audioBuffer) this.audio.startBuffer(this.song.audioBuffer, { leadIn: 0.14 });
+    else this.audio.startSong(this.song.events, { leadIn: 0.14 });
     this.startCtxTime = this.audio.now();
     this.lastFrame = performance.now();
     this.time = -140;
@@ -632,6 +642,11 @@ export class RhythmGame {
 
   laneX(lane) { return this.layout.highwayX + this.layout.laneW * (lane + 0.5); }
 
+  voiceMidi(note, voice) {
+    const offsets = [0, 3, 7, 10];
+    return (voice.root || 60) + offsets[note.lane % 4] + (note.bar % 2 ? 12 : 0);
+  }
+
   hitNote(note, judge, auto) {
     if (note.hit || note.missed) return;
     note.hit = true;
@@ -660,6 +675,9 @@ export class RhythmGame {
       this.holds[note.lane] = { note, lastTick: this.time };
     }
     if (this.settings.hitSound) this.audio.sfx('hit');
+    if (this.settings.voices !== false) {
+      this.audio.playVoice(this.playerVoice, this.voiceMidi(note, this.playerVoice), 0, judge === 'sick' ? 0.8 : 0.55, -0.12);
+    }
     if (judge === 'sick' && this.combo > 0 && this.combo % 50 === 0) {
       this.flash = 0.25; this.flashColor = '#ffd23f';
       this.spawnBurst(this.w / 2, this.h * 0.32, '#ffd23f', 24);
@@ -692,6 +710,9 @@ export class RhythmGame {
       this.oppAnim.sing = 1;
       this.oppAnim.lastSing = this.time;
       this.oppAnim.bounce = 1;
+      if (this.settings.voices !== false) {
+        this.audio.playVoice(this.opponentVoice, this.voiceMidi(n, this.opponentVoice), 0, 0.5, 0.15);
+      }
       this.laneFlash[n.lane] = Math.max(this.laneFlash[n.lane], 0.5);
       this.spawnSplash(this.laneX(n.lane), this.layout.receptorY, n.lane, 5, 0.55, true);
     }
@@ -853,7 +874,19 @@ export class RhythmGame {
   finish(won) {
     if (this.finished) return;
     this.finished = true;
+    if (this.practice) won = true;
     this.won = won;
+    this.playerAnim.victory = won ? 1 : -1;
+    this.oppAnim.victory = won ? -1 : 1;
+    if (!won) {
+      this.playerAnim.hurt = 1;
+      this.oppAnim.sing = 1;
+      this.oppAnim.lastSing = this.time;
+    } else {
+      this.playerAnim.sing = 1;
+      this.playerAnim.lastSing = this.time;
+      this.oppAnim.hurt = 0.6;
+    }
     const acc = this.judged ? (this.weighted / this.judged * 100) : 100;
     const noNotes = this.judged === 0;
     let rank = 'F';
@@ -873,7 +906,7 @@ export class RhythmGame {
       judged: this.judged, rank, stars, fullCombo, auto: this.auto,
       difficulty: this.difficulty, songId: this.def.id, title: this.def.title,
       artist: this.def.artist, playerChar: this.playerChar, stage: this.stageId,
-      story: !!this.story, duration: this.song.duration,
+      story: !!this.story, duration: this.song.duration, practice: this.practice,
     };
     if (this.el.gameOverlay) {
       this.el.gameOverlay.classList.remove('hidden');
@@ -909,6 +942,14 @@ export class RhythmGame {
     this.updateAnimations(dt);
     this.updateEffects(dt);
     this.updateHUD();
+    if (this.practice && this.health < 0.12) {
+      this.health = 0.12;
+      if (!this.practiceHintShown) {
+        this.practiceHintShown = true;
+        this.showJudge('NO FAIL', '#7dff8e');
+        this.toast('Practice mode — keep going, the crowd will not boo you out');
+      }
+    }
     if (this.health <= 0) {
       this.health = 0;
       this.updateHUD(true);
