@@ -69,6 +69,146 @@ export const CHARACTERS = {
     shoe: '#fff9e8', eye: '#6a3f00', style: 'spiky', accessory: 'headphones',
     outfit: 'jacket', glove: '#7a4d00', aura: '#ffd23f', build: 1.03,
   },
+  nova: {
+    id: 'nova', name: 'Nova', tag: 'The Starline Pilot', role: 'player',
+    skin: '#d89a72', skinShade: '#a96c48', hair: '#ffb84d', hairDark: '#a84d22',
+    shirt: '#193b78', shirt2: '#10254d', pants: '#11182e', accent: '#66e8ff',
+    shoe: '#dffaff', eye: '#9ff8ff', style: 'spiky', accessory: 'visor',
+    outfit: 'armor', glove: '#21365f', aura: '#66e8ff', build: 1,
+  },
+  mara: {
+    id: 'mara', name: 'Mara', tag: 'The Bassline Pirate', role: 'opponent',
+    skin: '#b96f50', skinShade: '#87482f', hair: '#17473b', hairDark: '#09241f',
+    shirt: '#592d25', shirt2: '#321814', pants: '#1b2521', accent: '#f3c75f',
+    shoe: '#d2a94a', eye: '#eaff82', style: 'long', accessory: 'crown',
+    outfit: 'cloak', glove: '#4a1f18', aura: '#f3c75f', build: 1.06,
+  },
+  io: {
+    id: 'io', name: 'Io', tag: 'The Lunar Archivist', role: 'player',
+    skin: '#e7c3d3', skinShade: '#bd91a8', hair: '#d8e3ff', hairDark: '#7f8eb8',
+    shirt: '#4a4f91', shirt2: '#292d64', pants: '#1c1e43', accent: '#c1ffef',
+    shoe: '#effcff', eye: '#f1eaff', style: 'buns', accessory: 'glasses',
+    outfit: 'hoodie', glove: '#6872a7', aura: '#c1ffef', build: 0.92,
+  },
+  rook: {
+    id: 'rook', name: 'Rook', tag: 'The Concrete Cipher', role: 'opponent',
+    skin: '#7d5a46', skinShade: '#563925', hair: '#20201f', hairDark: '#090909',
+    shirt: '#d49a33', shirt2: '#82591a', pants: '#25272b', accent: '#ff7448',
+    shoe: '#bdbfc2', eye: '#ffcf66', style: 'cap', accessory: 'none',
+    outfit: 'jacket', glove: '#35373b', aura: '#ff7448', build: 1.12,
+  },
+  silk: {
+    id: 'silk', name: 'Silk', tag: 'The Velvet Acrobat', role: 'player',
+    skin: '#8f5f45', skinShade: '#63402f', hair: '#ff6dc6', hairDark: '#9d286d',
+    shirt: '#521d55', shirt2: '#301032', pants: '#23182d', accent: '#71f4df',
+    shoe: '#e7fff8', eye: '#ffb9e5', style: 'long', accessory: 'flower',
+    outfit: 'dress', glove: '#7d387d', aura: '#71f4df', build: 0.96,
+  },
+  pixel: {
+    id: 'pixel', name: 'Pixel', tag: 'The Tiny Speedrunner', role: 'player',
+    skin: '#f0bf96', skinShade: '#c68f65', hair: '#55df92', hairDark: '#1d7950',
+    shirt: '#214d86', shirt2: '#143159', pants: '#17213b', accent: '#ffdf55',
+    shoe: '#6fffb1', eye: '#1e2638', style: 'cap', accessory: 'headphones',
+    outfit: 'hoodie', glove: '#2c587f', aura: '#55df92', build: 0.86,
+  },
+  tempest: {
+    id: 'tempest', name: 'Tempest', tag: 'The Storm Conductor', role: 'opponent',
+    skin: '#c8b0df', skinShade: '#9b82b5', hair: '#e9f7ff', hairDark: '#84a5b8',
+    shirt: '#273c67', shirt2: '#172442', pants: '#10172b', accent: '#58cfff',
+    shoe: '#c7efff', eye: '#d9ffff', style: 'spiky', accessory: 'glasses',
+    outfit: 'armor', glove: '#3d536f', aura: '#58cfff', build: 1.08,
+  },
+  ember: {
+    id: 'ember', name: 'Ember', tag: 'The Furnace Poet', role: 'player',
+    skin: '#8b4b38', skinShade: '#5d3025', hair: '#ff7a31', hairDark: '#9f2c18',
+    shirt: '#7a1d20', shirt2: '#441013', pants: '#211519', accent: '#ffd35a',
+    shoe: '#ffb15c', eye: '#ffe49a', style: 'buns', accessory: 'flower',
+    outfit: 'jacket', glove: '#55232a', aura: '#ff7a31', build: 1,
+  },
+  frost: {
+    id: 'frost', name: 'Frost', tag: 'The Iceglass DJ', role: 'opponent',
+    skin: '#cde1ed', skinShade: '#91adb9', hair: '#a9efff', hairDark: '#4a9bb5',
+    shirt: '#365b85', shirt2: '#203654', pants: '#182336', accent: '#effcff',
+    shoe: '#a9efff', eye: '#eaffff', style: 'long', accessory: 'visor',
+    outfit: 'cloak', glove: '#d7f8ff', aura: '#a9efff', build: 1.01,
+  },
+  reverb: {
+    id: 'reverb', name: 'Reverb', tag: 'The Echo Giant', role: 'opponent',
+    skin: '#7e9b70', skinShade: '#52664a', hair: '#c7a7ff', hairDark: '#675094',
+    shirt: '#30244a', shirt2: '#18122b', pants: '#11101c', accent: '#ffcf73',
+    shoe: '#a99bd5', eye: '#fff0ad', style: 'horns', accessory: 'crown',
+    outfit: 'armor', glove: '#4b3d66', aura: '#c7a7ff', build: 1.18,
+  },
+  yumi: {
+    id: 'yumi', name: 'Yumi', tag: 'The Petal Technician', role: 'player',
+    skin: '#efc3ae', skinShade: '#c9957d', hair: '#7560b7', hairDark: '#3e316f',
+    shirt: '#d9b7ff', shirt2: '#8d67ba', pants: '#393153', accent: '#ff78ab',
+    shoe: '#fff0f7', eye: '#7e4f79', style: 'buns', accessory: 'flower',
+    outfit: 'dress', glove: '#a584cf', aura: '#ff78ab', build: 0.91,
+  },
+  atlas: {
+    id: 'atlas', name: 'Atlas', tag: 'The Worldbeat Titan', role: 'opponent',
+    skin: '#754e3b', skinShade: '#50342a', hair: '#41372f', hairDark: '#1d1815',
+    shirt: '#315c50', shirt2: '#1b3932', pants: '#1d2522', accent: '#e7bd62',
+    shoe: '#4d725f', eye: '#ffe39a', style: 'horns', accessory: 'crown',
+    outfit: 'armor', glove: '#6a503a', aura: '#e7bd62', build: 1.15,
+  },
+  whisper: {
+    id: 'whisper', name: 'Whisper', tag: 'The Quiet Frequency', role: 'player',
+    skin: '#b39b88', skinShade: '#8a7565', hair: '#d5e0df', hairDark: '#788f8f',
+    shirt: '#5a7777', shirt2: '#344949', pants: '#222f31', accent: '#d8fff7',
+    shoe: '#eefdf9', eye: '#cafff1', style: 'long', accessory: 'glasses',
+    outfit: 'hoodie', glove: '#7b9794', aura: '#d8fff7', build: 0.95,
+  },
+  circuit: {
+    id: 'circuit', name: 'Circuit', tag: 'The Grid Phantom', role: 'opponent',
+    skin: '#9ba2bc', skinShade: '#69718e', hair: '#ffde58', hairDark: '#b47720',
+    shirt: '#20283d', shirt2: '#101522', pants: '#090b12', accent: '#51ffc7',
+    shoe: '#51ffc7', eye: '#ffef99', style: 'glitch', accessory: 'antenna',
+    outfit: 'armor', glove: '#303a50', aura: '#51ffc7', build: 1.04, robot: true,
+  },
+  sol: {
+    id: 'sol', name: 'Sol', tag: 'The Solar Drummer', role: 'opponent',
+    skin: '#c58d61', skinShade: '#965f3d', hair: '#ffcf45', hairDark: '#c46c20',
+    shirt: '#ff8b28', shirt2: '#9f3f16', pants: '#442017', accent: '#fff1a1',
+    shoe: '#ffcf45', eye: '#fff5bb', style: 'spiky', accessory: 'visor',
+    outfit: 'jacket', glove: '#803619', aura: '#ffcf45', build: 1.07,
+  },
+  mona: {
+    id: 'mona', name: 'Mona', tag: 'The Midnight Muse', role: 'player',
+    skin: '#d9b58e', skinShade: '#ad8a63', hair: '#25243f', hairDark: '#090913',
+    shirt: '#5d4a8b', shirt2: '#362851', pants: '#1d1a30', accent: '#ff96d8',
+    shoe: '#ded0ff', eye: '#d3bcff', style: 'long', accessory: 'glasses',
+    outfit: 'dress', glove: '#755e9d', aura: '#ff96d8', build: 0.98,
+  },
+  zero: {
+    id: 'zero', name: 'Zero', tag: 'The Null Champion', role: 'opponent',
+    skin: '#6d6f88', skinShade: '#46475a', hair: '#1d1d2c', hairDark: '#05050a',
+    shirt: '#e3e7ef', shirt2: '#929aaa', pants: '#171923', accent: '#ff3838',
+    shoe: '#d9dde5', eye: '#ff3838', style: 'glitch', accessory: 'antenna',
+    outfit: 'armor', glove: '#30313d', aura: '#ff3838', build: 1.1, robot: true,
+  },
+  aria: {
+    id: 'aria', name: 'Aria', tag: 'The Skyglass Singer', role: 'player',
+    skin: '#f2c8aa', skinShade: '#be9477', hair: '#78baff', hairDark: '#355fa1',
+    shirt: '#8dcfff', shirt2: '#4e78aa', pants: '#263b63', accent: '#fff1ff',
+    shoe: '#effaff', eye: '#6c81dc', style: 'long', accessory: 'headphones',
+    outfit: 'dress', glove: '#91b8de', aura: '#78baff', build: 0.94,
+  },
+  hex: {
+    id: 'hex', name: 'Hex', tag: 'The Sixfold Sorcerer', role: 'opponent',
+    skin: '#af89cc', skinShade: '#80619a', hair: '#5e2e88', hairDark: '#301642',
+    shirt: '#1a1638', shirt2: '#0d0b24', pants: '#090816', accent: '#d979ff',
+    shoe: '#5e2e88', eye: '#e9aaff', style: 'horns', accessory: 'crown',
+    outfit: 'cloak', glove: '#33205a', aura: '#d979ff', build: 1.09,
+  },
+  titan: {
+    id: 'titan', name: 'Titan', tag: 'The Final Authority', role: 'boss',
+    skin: '#6f7993', skinShade: '#464e64', hair: '#e8edf7', hairDark: '#78859e',
+    shirt: '#261d43', shirt2: '#130f27', pants: '#0d0c18', accent: '#ffcf45',
+    shoe: '#c6cedd', eye: '#ffcf45', style: 'horns', accessory: 'crown',
+    outfit: 'armor', glove: '#3a3752', aura: '#ffcf45', build: 1.22,
+  },
 };
 
 export const CHARACTER_LIST = Object.values(CHARACTERS);
@@ -84,6 +224,50 @@ export const CHARACTER_VOICES = {
   echo:  { wave: 'triangle', root: 60, filter: 1800, vibrato: 4, gain: 0.85 },
   glitch:{ wave: 'square',   root: 55, filter: 2400, vibrato: 9, gain: 0.65 },
   gold:  { wave: 'sawtooth', root: 67, filter: 2800, vibrato: 5, gain: 0.9 },
+  nova: { wave: 'sawtooth', root: 72, filter: 2600, vibrato: 3, gain: 0.8 },
+  mara: { wave: 'triangle', root: 48, filter: 1250, vibrato: 2, gain: 0.95 },
+  io: { wave: 'sine', root: 64, filter: 3000, vibrato: 7, gain: 0.68 },
+  rook: { wave: 'square', root: 50, filter: 1050, vibrato: 1, gain: 0.92 },
+  silk: { wave: 'sawtooth', root: 69, filter: 2100, vibrato: 8, gain: 0.78 },
+  pixel: { wave: 'square', root: 79, filter: 3400, vibrato: 2, gain: 0.68 },
+  tempest: { wave: 'triangle', root: 57, filter: 1650, vibrato: 10, gain: 0.82 },
+  ember: { wave: 'sawtooth', root: 55, filter: 1350, vibrato: 6, gain: 0.9 },
+  frost: { wave: 'sine', root: 74, filter: 3600, vibrato: 4, gain: 0.7 },
+  reverb: { wave: 'triangle', root: 43, filter: 900, vibrato: 3, gain: 1 },
+  yumi: { wave: 'sine', root: 77, filter: 3100, vibrato: 9, gain: 0.72 },
+  atlas: { wave: 'sawtooth', root: 46, filter: 1150, vibrato: 2, gain: 0.98 },
+  whisper: { wave: 'sine', root: 62, filter: 1450, vibrato: 5, gain: 0.55 },
+  circuit: { wave: 'square', root: 59, filter: 2800, vibrato: 12, gain: 0.76 },
+  sol: { wave: 'sawtooth', root: 65, filter: 2400, vibrato: 5, gain: 0.88 },
+  mona: { wave: 'triangle', root: 60, filter: 1950, vibrato: 11, gain: 0.78 },
+  zero: { wave: 'square', root: 40, filter: 750, vibrato: 14, gain: 0.9 },
+  aria: { wave: 'sine', root: 71, filter: 3300, vibrato: 8, gain: 0.75 },
+  hex: { wave: 'triangle', root: 53, filter: 1700, vibrato: 13, gain: 0.86 },
+  titan: { wave: 'sawtooth', root: 38, filter: 800, vibrato: 4, gain: 1 },
+};
+
+/* Motion profiles keep each legend's idle groove and performance silhouette distinct. */
+export const CHARACTER_MOTIONS = {
+  nova: { style: 'float', speed: 1.15, bob: 4.2, sway: 0.035, arms: 1.2 },
+  mara: { style: 'swagger', speed: 0.78, bob: 1.8, sway: 0.075, arms: 2.8 },
+  io: { style: 'orbit', speed: 0.62, bob: 2.3, sway: 0.052, arms: 1.6 },
+  rook: { style: 'grounded', speed: 0.7, bob: 1.2, sway: 0.018, arms: 0.7 },
+  silk: { style: 'dance', speed: 1.35, bob: 3.2, sway: 0.095, arms: 4.5 },
+  pixel: { style: 'bounce', speed: 1.6, bob: 5.2, sway: 0.025, arms: 2.4 },
+  tempest: { style: 'conduct', speed: 0.95, bob: 2.5, sway: 0.06, arms: 5.5 },
+  ember: { style: 'pulse', speed: 1.12, bob: 2.8, sway: 0.045, arms: 3.4 },
+  frost: { style: 'glide', speed: 0.58, bob: 1.5, sway: 0.04, arms: 1.1 },
+  reverb: { style: 'heavy', speed: 0.55, bob: 1.4, sway: 0.025, arms: 2.1 },
+  yumi: { style: 'flutter', speed: 1.28, bob: 3.8, sway: 0.07, arms: 4.1 },
+  atlas: { style: 'stomp', speed: 0.68, bob: 2.1, sway: 0.02, arms: 1.5 },
+  whisper: { style: 'breath', speed: 0.42, bob: 1.6, sway: 0.025, arms: 0.8 },
+  circuit: { style: 'glitch', speed: 1.9, bob: 2.8, sway: 0.045, arms: 3.2 },
+  sol: { style: 'drum', speed: 1.08, bob: 3.5, sway: 0.035, arms: 4.8 },
+  mona: { style: 'sway', speed: 0.88, bob: 2.7, sway: 0.085, arms: 2.6 },
+  zero: { style: 'glitch', speed: 2.2, bob: 2.2, sway: 0.03, arms: 2.8 },
+  aria: { style: 'float', speed: 0.82, bob: 3.7, sway: 0.055, arms: 2.2 },
+  hex: { style: 'spell', speed: 1.05, bob: 2.8, sway: 0.065, arms: 4.4 },
+  titan: { style: 'heavy', speed: 0.48, bob: 1.1, sway: 0.016, arms: 1.8 },
 };
 
 /* ---------- low level helpers ---------- */
@@ -530,11 +714,15 @@ export function drawCharacter(ctx, charId, x, y, scale, facing, anim = {}) {
   const hurt = clamp(anim.hurt || 0, 0, 1);
   const bounce = anim.bounce || 0;
   const seed = (hashString(charId) % 100) / 100;
-  const victoryHop = victory > 0 ? Math.abs(Math.sin(t * 5.4)) * 9 : 0;
-  const bob = Math.sin(t * 2.7 + seed * 6) * 2.2 + bounce * 4 + victoryHop + (victory < 0 ? -5 : 0);
-  const lean = (dir === 0 ? -0.05 : dir === 3 ? 0.05 : 0) + Math.sin(t * 1.9 + seed) * 0.012
+  const motion = CHARACTER_MOTIONS[charId] || { style: 'default', speed: 1, bob: 2.2, sway: 0.012, arms: 2.6 };
+  const motionT = t * motion.speed;
+  const victoryHop = victory > 0 ? Math.abs(Math.sin(motionT * 5.4)) * 9 : 0;
+  const bob = Math.sin(motionT * 2.7 + seed * 6) * motion.bob + bounce * 4 + victoryHop + (victory < 0 ? -5 : 0);
+  const lean = (dir === 0 ? -0.05 : dir === 3 ? 0.05 : 0)
+    + (Math.sin(motionT * 1.9 + seed) * motion.sway)
     + victory * 0.035 + (victory < 0 ? -0.08 : 0);
-  const shakeX = hurt > 0 ? Math.sin(t * 46) * 4 * hurt : 0;
+  const shakeX = hurt > 0 ? Math.sin(motionT * (motion.style === 'glitch' ? 46 : 36)) * 4 * hurt : 0;
+  ctx.motionProfile = motion;
 
   ctx.save();
   ctx.translate(x + shakeX, y);
@@ -561,7 +749,7 @@ export function drawCharacter(ctx, charId, x, y, scale, facing, anim = {}) {
   }
 
   // legs
-  const legSwing = Math.sin(t * 5.4 + seed) * 3 + (bounce * 2);
+  const legSwing = Math.sin(motionT * 5.4 + seed) * (3 + (motion.style === 'stomp' || motion.style === 'heavy' ? 2 : 0)) + (bounce * 2);
   const hipY = -70;
   limb(ctx, [[-18, hipY], [-22 + legSwing, -34], [-24 + legSwing, -8]], 16, cfg.pants);
   limb(ctx, [[18, hipY], [22 - legSwing, -34], [24 - legSwing, -8]], 16, cfg.pants);

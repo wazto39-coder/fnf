@@ -325,12 +325,14 @@ function makeCharts(baseNotes, def, barMs, stepMs, rng) {
       const fillLane = (i) => laneSeq[i % laneSeq.length];
 
       if (diff === 'beginner') {
-        for (const q of [0, 8]) {
-          if (chance(rng, 0.9) || q === 0) add(q, stepSet.has(q) ? stepSet.get(q).lane : nearestLane(q));
+        for (const q of [0, 4, 8, 12]) {
+          if (chance(rng, 0.82) || q === 0) add(q, stepSet.has(q) ? stepSet.get(q).lane : nearestLane(q));
         }
       } else if (diff === 'easy') {
+        let i = 0;
         for (const q of [0, 4, 8, 12]) {
-          if (chance(rng, 0.9) || q === 0) add(q, stepSet.has(q) ? stepSet.get(q).lane : nearestLane(q));
+          if (chance(rng, 0.92) || q === 0) add(q, stepSet.has(q) ? stepSet.get(q).lane : nearestLane(q));
+          i++;
         }
       } else if (diff === 'normal') {
         for (const n of base) if (n.step % 2 === 0) add(n.step, n.lane);
@@ -348,23 +350,32 @@ function makeCharts(baseNotes, def, barMs, stepMs, rng) {
         }
       } else {
         for (const n of base) add(n.step, n.lane);
-        const fillChance = diff === 'expert' ? 0.32 : diff === 'insane' ? 0.43 : 0.54;
-        for (let s = 0; s < 16; s++) {
-          if (!stepSet.has(s) && chance(rng, fillChance)) add(s, fillLane(s + bar));
+        const expertOrAbove = ['expert', 'insane', 'extreme'].includes(diff);
+        const maxStep = expertOrAbove ? 16 : 16;
+        let i = 0;
+        for (let s = 0; s < maxStep; s++) {
+          const chanceValue = diff === 'expert' ? 0.32 : diff === 'insane' ? 0.55 : 0.72;
+          if (!stepSet.has(s) && chance(rng, chanceValue)) add(s, fillLane(i));
+          i++;
         }
-        if (diff === 'expert' && chance(rng, 0.22)) {
+        if (diff === 'insane' || diff === 'extreme') {
+          for (let s = 1; s < 16; s += diff === 'extreme' ? 2 : 4) {
+            if (!stepSet.has(s) && chance(rng, diff === 'extreme' ? 0.58 : 0.34)) add(s, fillLane(s));
+          }
+        }
+        if (chance(rng, diff === 'extreme' ? 0.5 : 0.22)) {
           const s = chance(rng, 0.5) ? 0 : 8;
           add(s, fillLane(3));
         }
       }
 
-      // Holds are sparse on the fastest charts and never overlap another note in their lane.
-      const holdChance = diff === 'easy' ? 0.06 : diff === 'normal' ? 0.14 : diff === 'hard' ? 0.2 : diff === 'expert' ? 0.26 : diff === 'insane' ? 0.24 : 0.22;
+      // holds — placed only when the lane stays clear for the tail
+      const holdChance = diff === 'beginner' ? 0.04 : diff === 'easy' ? 0.06 : diff === 'normal' ? 0.14 : diff === 'hard' ? 0.2 : diff === 'expert' ? 0.26 : diff === 'insane' ? 0.32 : 0.38;
       const sorted = notes.slice().sort((a, b) => a.t - b.t);
       for (const n of sorted) {
         if (n.len > 0 || n.step < 12) continue;
         if (!chance(rng, holdChance)) continue;
-        const lenSteps = diff === 'easy' ? 2 : diff === 'normal' ? 4 : diff === 'hard' ? 4 : diff === 'expert' ? 6 : 4;
+        const lenSteps = diff === 'beginner' ? 2 : diff === 'easy' ? 2 : diff === 'normal' ? 4 : diff === 'hard' ? 4 : diff === 'expert' ? 6 : diff === 'insane' ? 7 : 8;
         const conflict = sorted.some(o => o !== n && o.lane === n.lane && o.t > n.t && o.t < n.t + lenSteps * stepMs);
         if (!conflict) n.len = lenSteps * stepMs;
       }
@@ -382,11 +393,11 @@ function makeCharts(baseNotes, def, barMs, stepMs, rng) {
   opponent.sort((a, b) => a.t - b.t || a.lane - b.lane);
 
   const chart = {};
-  for (const [rating, d] of DIFFICULTIES.entries()) {
+  for (const d of ['beginner', 'easy', 'normal', 'hard', 'expert', 'insane', 'extreme']) {
     const c = makeDiff(d);
     c.opponent = opponent;
     c.opponentCount = opponent.length;
-    c.rating = rating + 1;
+    c.rating = { beginner: 1, easy: 2, normal: 3, hard: 4, expert: 5, insane: 6, extreme: 7 }[d];
     chart[d] = c;
   }
   return chart;
@@ -473,7 +484,7 @@ export function buildSong(def) {
     def, bpm, bars, barMs, stepMs, beatMs,
     duration: endT + 1600,
     events, chart,
-    firstNote: Math.min(...DIFFICULTIES.map(d => chart[d].player[0]?.t ?? Infinity)), 
+    firstNote: Math.min(...['beginner', 'easy', 'normal', 'hard', 'expert', 'insane', 'extreme'].map(d => chart[d].player[0]?.t ?? Infinity)),
   };
 }
 
@@ -577,9 +588,22 @@ export function buildCustomSong(custom, difficulty) {
   events.sort((a, b) => a.t - b.t);
   const duration = leadIn + bars * barMs + 1400;
 
+  const chart = {};
+  for (const d of DIFFICULTIES) {
+    if (d === difficulty) {
+      chart[d] = {
+        player,
+        opponent,
+        count: player.length,
+        opponentCount: opponent.length,
+        rating: DIFFICULTY_META[d]?.mult || 1,
+      };
+    }
+  }
+
   return {
     def, bpm, bars, barMs, stepMs, beatMs, duration, events, custom: true,
-    chart: { [difficulty]: { player, opponent, count: player.length, opponentCount: opponent.length, rating: 2 } },
+    chart,
     firstNote: player[0]?.t ?? leadIn,
     leadIn,
   };
@@ -625,11 +649,11 @@ export function buildMenuTheme() {
 
 export const DIFFICULTIES = ['beginner', 'easy', 'normal', 'hard', 'expert', 'insane', 'extreme'];
 export const DIFFICULTY_META = {
-  beginner: { label: 'Beginner', color: '#a8ffbd', mult: 0.55 },
+  beginner: { label: 'Beginner', color: '#b9ffbd', mult: 0.55 },
   easy: { label: 'Easy', color: '#7dff8e', mult: 0.7 },
   normal: { label: 'Normal', color: '#35e4ff', mult: 1 },
   hard: { label: 'Hard', color: '#ffb03a', mult: 1.35 },
   expert: { label: 'Expert', color: '#ff3d8b', mult: 1.7 },
-  insane: { label: 'Insane', color: '#b66bff', mult: 2 },
-  extreme: { label: 'Extreme', color: '#ff5b5b', mult: 2.4 },
+  insane: { label: 'Insane', color: '#b55cff', mult: 2.1 },
+  extreme: { label: 'Extreme', color: '#ff4b32', mult: 2.55 },
 };

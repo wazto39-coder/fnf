@@ -838,7 +838,6 @@ async function beginBattle(config) {
     difficulty: config.diff,
     story: config.mode === 'story' ? week : null,
     auto,
-    practice: !!config.practice,
     playerChar,
     stageId,
     toast,
@@ -1150,17 +1149,6 @@ function wireMenu() {
   if (play) play.addEventListener('click', () => {
     audio.sfx('confirm');
     playFreeplay();
-  });
-
-  const practice = $('btn-practice-menu');
-  if (practice) practice.addEventListener('click', () => {
-    const entry = entryById(state.freeplaySongId);
-    if (!entry || entry.type === 'custom') {
-      showScreen('freeplay');
-      toast('Choose a built-in song in Freeplay, then Practice it');
-      return;
-    }
-    beginBattle({ mode: 'freeplay', songId: entry.id, diff: state.freeplayDiff, auto: false, practice: true });
   });
 
   const charBtn = $('btn-detail-char');

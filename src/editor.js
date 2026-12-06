@@ -153,7 +153,7 @@ export class BeatmapEditor {
         <p>${song.bars} bars · ${STYLE_LABEL[song.style] || song.style} · ${total} notes</p>
         <div class="custom-meta">
           <span class="mini">${song.bpm} BPM</span>
-          ${DIFFICULTIES.map((d, i) => `<span class="mini">${DIFFICULTY_META[d].label} ${counts[i]}</span>`).join('')}
+          ${DIFFICULTIES.map((d, i) => `<span class="mini">${DIFFICULTY_META[d].label} ${counts[i] || 0}</span>`).join('')}
         </div>
         <div class="custom-card-actions">
           <button class="btn btn-ghost" data-act="edit">Edit</button>
@@ -183,7 +183,7 @@ export class BeatmapEditor {
       id: `custom-${Date.now().toString(36)}-${Math.floor(Math.random() * 999)}`,
       title: `My Anthem ${n}`,
       bpm: 120, bars: 16, style: 'synthwave', stage: 'arcade',
-      charts: Object.fromEntries(DIFFICULTIES.map((difficulty) => [difficulty, []])),
+      charts: { beginner: [], easy: [], normal: [], hard: [], expert: [], insane: [], extreme: [] },
       createdAt: Date.now(),
     };
     this.openWorkspace(draft);
@@ -192,7 +192,7 @@ export class BeatmapEditor {
 
   edit(song) {
     const draft = JSON.parse(JSON.stringify(song));
-    draft.charts = draft.charts || Object.fromEntries(DIFFICULTIES.map((difficulty) => [difficulty, []]));
+    draft.charts = draft.charts || { beginner: [], easy: [], normal: [], hard: [], expert: [], insane: [], extreme: [] };
     for (const d of DIFFICULTIES) if (!Array.isArray(draft.charts[d])) draft.charts[d] = [];
     this.openWorkspace(draft);
   }
