@@ -9,10 +9,13 @@ import {
 import {
   loadSave, persist, resetSave, totalStars, songStars, getBest,
   recordResult, upsertCustomSong, deleteCustomSong, applySettingsToDOM,
+  grantAchievement, hasAchievement, clearedDifficulties, difficultyStats,
 } from './save.js';
 import { STORY_WEEKS } from './story.js';
 import { RhythmGame } from './game.js';
 import { BeatmapEditor } from './editor.js';
+import { ACHIEVEMENTS, CREDITS_SECTIONS } from './expansion.js';
+import { loadAudioBuffer, deleteAudioRecord } from './audio-import.js';
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -42,7 +45,7 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 
 const CHAR_COSTS = { vex: 900, glitch: 800, gold: 1200 };
 const BONUS_STARS = 6;
-const MENU_SCREENS = new Set(['title', 'menu', 'story', 'freeplay', 'editor', 'legends', 'options']);
+const MENU_SCREENS = new Set(['title', 'menu', 'story', 'freeplay', 'editor', 'legends', 'options', 'practice', 'credits']);
 
 const state = {
   save: loadSave(),
@@ -63,6 +66,9 @@ const state = {
   lastSummary: null,
   freeplaySongId: 'neon-dawn',
   freeplayDiff: 'normal',
+  freeplayFilter: 'all',
+  practiceSongId: 'neon-dawn',
+  practiceDiff: 'normal',
   legendTab: 'characters',
   songCache: new Map(),
   toastTimer: null,
@@ -181,6 +187,8 @@ function showScreen(name) {
   if (name === 'freeplay') renderFreeplay();
   if (name === 'legends') renderLegends();
   if (name === 'options') renderOptions();
+  if (name === 'practice') renderPractice();
+  if (name === 'credits') renderCredits();
   if (name === 'editor' && state.editor) {
     state.editor.show();
     requestAnimationFrame(() => state.editor.draw());
@@ -347,6 +355,14 @@ function freeplayEntries() {
   return list;
 }
 
+function filteredFreeplayEntries() {
+  const all = freeplayEntries();
+  const filter = state.freeplayFilter;
+  if (!filter || filter === 'all') return all;
+  if (filter === 'boss') return all.filter(e => e.def.boss);
+  return all.filter(e => e.def.characterId === filter || e.def.opponent === filter);
+}
+
 function entryById(id) {
   return freeplayEntries().find((e) => e.id === id) || null;
 }
@@ -355,12 +371,29 @@ function songLocked(entry) {
   return !!entry?.def?.bonus && totalStars(state.save) < BONUS_STARS;
 }
 
+function renderSongFilter() {
+  const select = $('song-filter');
+  if (!select) return;
+  const current = state.freeplayFilter;
+  const chars = CHARACTER_LIST.filter(c => SONGS.some(s => s.characterId === c.id || s.opponent === c.id));
+  select.innerHTML = [
+    '<option value="all">All songs</option>',
+    '<option value="boss">Boss acts</option>',
+    ...chars.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`),
+  ].join('');
+  select.value = chars.some(c => c.id === current) || current === 'boss' || current === 'all' ? current : 'all';
+  state.freeplayFilter = select.value;
+}
+
 function renderFreeplay() {
   refreshStats();
+  renderSongFilter();
   const list = $('song-list');
   if (!list) return;
-  const entries = freeplayEntries();
+  const entries = filteredFreeplayEntries();
   if (!entries.some((e) => e.id === state.freeplaySongId)) state.freeplaySongId = entries[0]?.id || 'neon-dawn';
+  const count = $('song-filter-count');
+  if (count) count.textContent = `${entries.length} track${entries.length === 1 ? '' : 's'}`;
   list.innerHTML = '';
   for (const entry of entries) {
     const locked = songLocked(entry);
@@ -488,6 +521,65 @@ function playFreeplay() {
   }
 }
 
+function startPractice(songId, diff) {
+  const entry = entryById(songId);
+  if (!entry) return;
+  if (songLocked(entry)) {
+    toast('That track is still locked', true);
+    return;
+  }
+  if (entry.type === 'custom') {
+    const custom = JSON.parse(JSON.stringify(entry.custom));
+    if (!(custom.charts?.[diff] || []).length) {
+      toast('That difficulty has no notes yet');
+      return;
+    }
+    beginBattle({ mode: 'practice', songId: entry.id, diff, custom, practice: true, auto: false });
+  } else {
+    beginBattle({ mode: 'practice', songId: entry.id, diff, practice: true, auto: false });
+  }
+}
+
+function renderPractice() {
+  const songSelect = $('practice-song');
+  const diffSelect = $('practice-diff');
+  if (!songSelect || !diffSelect) return;
+  const entries = freeplayEntries().filter(e => !songLocked(e));
+  if (!entries.some(e => e.id === state.practiceSongId)) state.practiceSongId = entries[0]?.id || 'neon-dawn';
+  songSelect.innerHTML = entries.map(e => `<option value="${e.id}">${escapeHtml(e.def.title)} · ${escapeHtml(e.def.tag || e.def.genre || 'ORIGINAL')}</option>`).join('');
+  songSelect.value = state.practiceSongId;
+  diffSelect.innerHTML = DIFFICULTIES.map(d => `<option value="${d}">${DIFFICULTY_META[d].label}</option>`).join('');
+  if (!DIFFICULTIES.includes(state.practiceDiff)) state.practiceDiff = 'normal';
+  diffSelect.value = state.practiceDiff;
+  const entry = entryById(state.practiceSongId);
+  const char = CHARACTERS[state.save.selectedCharacter] || CHARACTERS.riff;
+  setText('practice-char', `${char.name} · ${char.tag}`);
+  setText('practice-song-meta', entry ? `${entry.def.bpm} BPM · ${entry.def.tag || entry.def.genre || 'ORIGINAL'}` : '—');
+  const best = entry ? getBest(state.save, entry.id, state.practiceDiff) : null;
+  setText('practice-best', best ? `${best.rank} · ${formatNumber(best.score)}` : 'No record — practice never saves one');
+  const btn = $('practice-start');
+  if (btn) btn.disabled = !entry;
+}
+
+function startPracticeFromScreen() {
+  const songId = $('practice-song')?.value || state.practiceSongId;
+  const diff = $('practice-diff')?.value || state.practiceDiff;
+  state.practiceSongId = songId;
+  state.practiceDiff = diff;
+  audio.sfx('confirm');
+  startPractice(songId, diff);
+}
+
+function renderCredits() {
+  const wrap = $('credits-body');
+  if (!wrap) return;
+  wrap.innerHTML = CREDITS_SECTIONS.map(section => `
+    <div class="option-card">
+      <h3>${escapeHtml(section.title)}</h3>
+      ${section.lines.map(line => `<p class="option-note">${escapeHtml(line)}</p>`).join('')}
+    </div>`).join('');
+}
+
 /* ============================================================
    legends
    ============================================================ */
@@ -496,7 +588,8 @@ function charUnlockInfo(id) {
   if (CHAR_COSTS[id]) return { unlocked: false, type: 'coins', cost: CHAR_COSTS[id] };
   const week = STORY_WEEKS.find((w) => w.unlock === id);
   if (week) return { unlocked: false, type: 'story', week };
-  return { unlocked: false, type: 'coins', cost: 900 };
+  const char = CHARACTERS[id];
+  return { unlocked: false, type: 'coins', cost: char?.cost || 900 };
 }
 
 function renderLegends() {
@@ -540,7 +633,7 @@ function renderLegends() {
       grid.appendChild(card);
     }
     setText('legend-hint', 'Earn stars in Story Mode to unlock new playable legends. Coins unlock the rarest acts.');
-  } else {
+  } else if (state.legendTab === 'stages') {
     const stageEntries = [{ id: 'auto', name: 'Auto Stage', tag: 'Follow the song', accent: '#b9aee0' }, ...STAGE_LIST];
     for (const stage of stageEntries) {
       const selected = state.save.selectedStage === stage.id;
@@ -583,6 +676,74 @@ function renderLegends() {
       grid.appendChild(card);
     }
     setText('legend-hint', 'Pick the stage for Freeplay and Beatmap Studio tracks. Auto follows the song artwork.');
+  } else if (state.legendTab === 'collections') {
+    for (const char of CHARACTER_LIST) {
+      const songs = SONGS.filter(s => s.characterId === char.id || s.opponent === char.id);
+      const stars = songs.reduce((n, s) => n + songStars(state.save, s.id), 0);
+      const maxStars = songs.length * 3;
+      const cleared = songs.filter(s => clearedDifficulties(state.save, s.id).length > 0).length;
+      const info = charUnlockInfo(char.id);
+      const card = document.createElement('div');
+      card.className = `legend-card${info.unlocked ? '' : ' locked'}`;
+      card.innerHTML = `
+        <div class="legend-card-art"><canvas width="300" height="380"></canvas></div>
+        <div class="legend-card-body">
+          <b>${escapeHtml(char.name)}</b>
+          <small>${escapeHtml(char.tag)} · ${songs.length} songs</small>
+          <span class="legend-req">${cleared} / ${songs.length} cleared · ${stars} / ${maxStars} ★</span>
+          <button class="btn btn-ghost" data-act="collection">Open collection</button>
+        </div>`;
+      const canvas = card.querySelector('canvas');
+      if (canvas) drawCharacterPortrait(canvas, char.id, 1, 1.3, { sing: 0.12, dir: -1 });
+      card.querySelector('[data-act="collection"]').onclick = () => {
+        state.freeplayFilter = char.id;
+        state.freeplaySongId = songs[0]?.id || state.freeplaySongId;
+        audio.sfx('click');
+        showScreen('freeplay');
+      };
+      grid.appendChild(card);
+    }
+    setText('legend-hint', 'Collections show every song tied to a legend. Open one to jump straight into its Freeplay set.');
+  } else if (state.legendTab === 'achievements') {
+    for (const a of ACHIEVEMENTS) {
+      const unlocked = hasAchievement(state.save, a.id);
+      const card = document.createElement('div');
+      card.className = `legend-card${unlocked ? '' : ' locked'}`;
+      card.innerHTML = `
+        <div class="legend-card-art achievement-art" style="--ach:${unlocked ? '#ffd23f' : '#5b4a7a'}">
+          <span class="achievement-icon">${escapeHtml(a.icon)}</span>
+        </div>
+        <div class="legend-card-body">
+          <b>${escapeHtml(a.name)}</b>
+          <small>${escapeHtml(a.desc)}</small>
+          <span class="legend-req">${unlocked ? 'Unlocked' : `Reward · ${a.reward} coins`}</span>
+          <span class="legend-req">${unlocked ? '★ Collected' : 'Locked'}</span>
+        </div>`;
+      grid.appendChild(card);
+    }
+    setText('legend-hint', 'Achievements are awarded once. Each one adds bonus coins to your total.');
+  } else if (state.legendTab === 'records') {
+    const stats = difficultyStats(state.save);
+    for (const d of DIFFICULTIES) {
+      const meta = DIFFICULTY_META[d];
+      const s = stats[d];
+      const card = document.createElement('div');
+      card.className = 'legend-card';
+      card.innerHTML = `
+        <div class="legend-card-art record-art" style="--rec:${meta.color}">
+          <b>${escapeHtml(meta.label.toUpperCase())}</b>
+          <span>${s.cleared}</span>
+          <small>charts cleared</small>
+        </div>
+        <div class="legend-card-body">
+          <b>${escapeHtml(meta.label)} ranking</b>
+          <small>${s.cleared} records · best rank ${s.bestRank}</small>
+          <span class="legend-req">Total score · ${formatNumber(s.score)}</span>
+          <span class="legend-req">Rating · ${meta.rating} / 7</span>
+        </div>`;
+      grid.appendChild(card);
+    }
+    setText('legend-hint', 'Difficulty rankings are built from your saved best records. Practice runs never appear here.');
   }
 }
 
@@ -633,6 +794,7 @@ function renderOptions() {
   setSwitch($('opt-auto'), s.auto);
   setSwitch($('opt-motion'), s.reduceMotion);
   setSwitch($('opt-hitsound'), s.hitSound);
+  setSwitch($('opt-voices'), s.voices !== false);
   const touch = $('opt-touch');
   if (touch) touch.value = s.touch;
   applyMotionClass();
@@ -810,8 +972,13 @@ async function beginBattle(config) {
   state.audioMode = 'game';
 
   let song;
-  if (config.mode === 'custom') {
+  if (config.custom) {
     song = buildCustomSong(config.custom, config.diff);
+    if (config.custom.audioId) {
+      const buffer = await loadAudioBuffer(config.custom.audioId);
+      if (buffer) song.audioBuffer = buffer;
+      else toast('Imported audio is missing — using the synth backing track');
+    }
   } else {
     song = builtSong(config.songId);
   }
@@ -838,6 +1005,7 @@ async function beginBattle(config) {
     difficulty: config.diff,
     story: config.mode === 'story' ? week : null,
     auto,
+    practice: !!config.practice,
     playerChar,
     stageId,
     toast,
@@ -872,7 +1040,11 @@ function onBattleFinish(result, config) {
 
 function onBattleQuit(config) {
   cleanupGame();
-  const target = config.mode === 'story' ? 'story' : (config.fromEditor ? 'editor' : 'freeplay');
+  const target = config.mode === 'story'
+    ? 'story'
+    : config.mode === 'practice'
+      ? 'practice'
+      : (config.fromEditor ? 'editor' : 'freeplay');
   showScreen(target);
 }
 
@@ -881,9 +1053,45 @@ function onBattleRestart(config) {
   beginBattle(config);
 }
 
+function evaluateAchievements(config, result, summary) {
+  const save = state.save;
+  const def = SONG_BY_ID[result.songId] || null;
+  const awards = [];
+  const award = (id) => {
+    const a = ACHIEVEMENTS.find((x) => x.id === id);
+    if (grantAchievement(save, id, a?.reward || 0)) awards.push(a?.name || id);
+  };
+  if (result.won) award('first-encore');
+  if (result.fullCombo) award('full-combo');
+  if (result.rank === 'S') award('s-rank');
+  if (result.won && def?.boss) award('boss-slayer');
+  if (result.won && config.diff === 'extreme') award('extreme-clear');
+  if (clearedDifficulties(save, result.songId).length === DIFFICULTIES.length) award('seven-heavens');
+  if (save.characters.length >= 10) award('collector');
+  if (totalStars(save) >= 100) award('star-bar');
+  const toured = new Set(
+    SONGS.filter((s) => s.characterId && clearedDifficulties(save, s.id).length)
+      .map((s) => s.characterId),
+  );
+  if (toured.size >= 5) award('world-tour');
+  if (save.plays >= 20) award('night-owl');
+  summary.achievements = awards;
+  return awards;
+}
+
 function processResult(config, result) {
   const save = state.save;
-  const summary = { coins: 0, auto: !!result.auto, newBest: false, unlocked: null, firstClear: false };
+  const summary = {
+    coins: 0, auto: !!result.auto, newBest: false, unlocked: null,
+    firstClear: false, practice: false, achievements: [], bossClear: false,
+  };
+
+  // Practice is deliberately ephemeral: no score, stars, coins or records.
+  if (config.mode === 'practice' || result.practice) {
+    summary.practice = true;
+    return summary;
+  }
+
   if (config.mode === 'story') {
     const week = STORY_WEEKS[config.weekIndex];
     if (result.won) {
@@ -907,6 +1115,15 @@ function processResult(config, result) {
   }
   if (summary.coins > 0) save.coins += summary.coins;
   save.plays++;
+  if (!result.auto) {
+    const def = SONG_BY_ID[result.songId] || null;
+    if (result.won && def?.boss) {
+      save.bossClears = save.bossClears || [];
+      summary.bossClear = !save.bossClears.includes(result.songId);
+      if (summary.bossClear) save.bossClears.push(result.songId);
+    }
+    evaluateAchievements(config, result, summary);
+  }
   persist(save);
   refreshStats();
   if (state.screen === 'menu') refreshMenu();
@@ -924,14 +1141,15 @@ function showResults(result, summary) {
   stopMenuMusic();
 
   const won = !!result.won;
+  const practice = !!(summary?.practice || result.practice);
   const diffLabel = DIFFICULTY_META[result.difficulty]?.label || 'Normal';
-  setText('res-rank', result.rank || (won ? 'S' : 'F'));
-  setText('res-kicker', won ? (result.story ? 'Week cleared' : 'Song cleared') : 'Song failed');
+  setText('res-rank', practice ? '—' : (result.rank || (won ? 'S' : 'F')));
+  setText('res-kicker', practice ? 'Practice complete' : won ? (result.story ? 'Week cleared' : 'Song cleared') : 'Song failed');
   setText('res-title', result.title || 'Rhythm Legends');
   setText('res-sub', `${result.artist || 'Rhythm Legends'} · ${diffLabel}`);
   const starEl = $('res-stars');
   if (starEl) {
-    const stars = result.stars || 0;
+    const stars = practice ? 0 : (result.stars || 0);
     starEl.innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? '' : 'off'}">★</span>`).join('');
   }
   setText('res-score', formatNumber(result.score || 0));
@@ -954,7 +1172,10 @@ function showResults(result, summary) {
 
   const reward = $('res-reward');
   if (reward) {
-    if (result.auto) {
+    if (practice) {
+      reward.className = 'results-reward practice';
+      reward.textContent = 'PRACTICE · no score, stars, coins or records were saved';
+    } else if (result.auto) {
       reward.className = 'results-reward auto';
       const bits = ['AUTO PLAY · progress only, scores are not saved'];
       if (summary?.unlocked) bits.push(`${summary.unlocked} unlocked!`);
@@ -965,14 +1186,16 @@ function showResults(result, summary) {
       if (summary?.coins > 0) bits.push(`+${summary.coins} coins`);
       if (summary?.newBest) bits.push('New best score!');
       if (summary?.unlocked) bits.push(`${summary.unlocked} unlocked!`);
+      if (summary?.bossClear) bits.push('Boss act cleared!');
+      if (summary?.achievements?.length) bits.push(`Achievement: ${summary.achievements.join(', ')}`);
       reward.textContent = bits.length ? bits.join(' · ') : (won ? 'Keep the chorus alive!' : 'No reward this time');
     }
   }
 
   const cont = $('res-continue');
-  if (cont) cont.textContent = result.story ? 'Back to Story' : (state.lastConfig?.fromEditor ? 'Back to Studio' : 'Continue');
+  if (cont) cont.textContent = practice ? 'Back to Practice' : result.story ? 'Back to Story' : (state.lastConfig?.fromEditor ? 'Back to Studio' : 'Continue');
   const list = $('res-list');
-  if (list) list.textContent = 'Song List';
+  if (list) list.textContent = practice ? 'Practice List' : 'Song List';
   refreshStats();
 }
 
@@ -1010,8 +1233,11 @@ function setupEditor() {
     getSave: () => state.save,
     onSave: (draft) => saveCustomDraft(draft),
     onDelete: (id) => {
+      const removed = (state.save.customSongs || []).find((s) => s.id === id);
+      if (removed?.audioId) deleteAudioRecord(removed.audioId);
       deleteCustomSong(state.save, id);
       if (state.freeplaySongId === `custom:${id}`) state.freeplaySongId = 'neon-dawn';
+      if (state.practiceSongId === `custom:${id}`) state.practiceSongId = 'neon-dawn';
       persist(state.save);
       refreshStats();
     },
@@ -1126,6 +1352,32 @@ function wireNavigation() {
   });
 }
 
+function wireFreeplay() {
+  const filter = $('song-filter');
+  if (filter) filter.addEventListener('change', () => {
+    state.freeplayFilter = filter.value || 'all';
+    audio.sfx('click');
+    renderFreeplay();
+  });
+
+  const practiceSong = $('practice-song');
+  if (practiceSong) practiceSong.addEventListener('change', () => {
+    state.practiceSongId = practiceSong.value;
+    audio.sfx('click');
+    renderPractice();
+  });
+  const practiceDiff = $('practice-diff');
+  if (practiceDiff) practiceDiff.addEventListener('change', () => {
+    state.practiceDiff = practiceDiff.value;
+    audio.sfx('click');
+    renderPractice();
+  });
+  const practiceStart = $('practice-start');
+  if (practiceStart) practiceStart.addEventListener('click', () => {
+    startPracticeFromScreen();
+  });
+}
+
 function wireMenu() {
   const mute = $('btn-mute');
   if (mute) mute.addEventListener('click', () => {
@@ -1203,6 +1455,7 @@ function wireOptions() {
   });
   bindSwitch('opt-motion', 'reduceMotion', () => applyMotionClass());
   bindSwitch('opt-hitsound', 'hitSound');
+  bindSwitch('opt-voices', 'voices');
 
   const touch = $('opt-touch');
   if (touch) touch.addEventListener('change', () => {
@@ -1217,6 +1470,9 @@ function wireOptions() {
     state.save = resetSave();
     state.freeplaySongId = 'neon-dawn';
     state.freeplayDiff = 'normal';
+    state.freeplayFilter = 'all';
+    state.practiceSongId = 'neon-dawn';
+    state.practiceDiff = 'normal';
     state.legendTab = 'characters';
     applyAudioSettings();
     applyMotionClass();
@@ -1247,13 +1503,13 @@ function wireResults() {
   const list = $('res-list');
   if (list) list.addEventListener('click', () => {
     audio.sfx('click');
-    showScreen('freeplay');
+    showScreen(state.lastSummary?.practice || state.lastResult?.practice ? 'practice' : 'freeplay');
   });
   const cont = $('res-continue');
   if (cont) cont.addEventListener('click', () => {
     audio.sfx('click');
-    const story = state.lastResult?.story;
-    if (story) showScreen('story');
+    if (state.lastSummary?.practice || state.lastResult?.practice) showScreen('practice');
+    else if (state.lastResult?.story) showScreen('story');
     else if (state.lastConfig?.fromEditor) showScreen('editor');
     else showScreen('freeplay');
   });
@@ -1277,6 +1533,7 @@ function wireDialogue() {
 function boot() {
   setupEditor();
   wireNavigation();
+  wireFreeplay();
   wireMenu();
   wireOptions();
   wireResults();

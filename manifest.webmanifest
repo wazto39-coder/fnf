@@ -1,7 +1,7 @@
 {
   "name": "Rhythm Legends",
   "short_name": "Rhythm Legends",
-  "description": "An original four-lane rhythm battle game with six legends, story mode, freeplay, auto play and a beatmap studio.",
+  "description": "An original four-lane rhythm battle game with 29 legends, 129 tracks, seven difficulties, boss acts, story mode, practice, freeplay, auto play, a beatmap studio and local audio import.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
