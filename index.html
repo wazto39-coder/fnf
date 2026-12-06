@@ -43,7 +43,7 @@
           <span class="logo-rhythm" data-text="RHYTHM">RHYTHM</span>
           <span class="logo-legends" data-text="LEGENDS">LEGENDS</span>
         </h1>
-        <p class="tagline">Four lanes. Twenty-nine legends. One stage.</p>
+        <p class="tagline">Four lanes. Six legends. One stage.</p>
         <button id="btn-start" class="btn btn-primary btn-xl"><svg><use href="#i-play"/></svg><span>Press Start</span></button>
         <div class="title-foot"><span>Original music</span><span>Original legends</span><span>Touch ready</span></div>
       </div>
@@ -68,17 +68,17 @@
           </button>
           <button class="nav-btn nav-freeplay" data-go="freeplay">
             <span class="nav-icon"><svg><use href="#i-note"/></svg></span>
-            <span class="nav-copy"><b>Freeplay</b><small>All tracks, seven difficulties</small></span>
-            <span class="nav-arrow">›</span>
-          </button>
-          <button class="nav-btn nav-practice" data-go="practice">
-            <span class="nav-icon"><svg><use href="#i-play"/></svg></span>
-            <span class="nav-copy"><b>Practice</b><small>No-fail rehearsal, no saved scores</small></span>
+            <span class="nav-copy"><b>Freeplay</b><small>All tracks, four difficulties</small></span>
             <span class="nav-arrow">›</span>
           </button>
           <button class="nav-btn nav-editor" data-go="editor">
             <span class="nav-icon"><svg><use href="#i-edit"/></svg></span>
             <span class="nav-copy"><b>Beatmap Studio</b><small>Create and share your own charts</small></span>
+            <span class="nav-arrow">›</span>
+          </button>
+          <button class="nav-btn nav-practice" id="btn-practice-menu">
+            <span class="nav-icon"><svg><use href="#i-star"/></svg></span>
+            <span class="nav-copy"><b>Practice</b><small>No-fail training on the freeplay chart</small></span>
             <span class="nav-arrow">›</span>
           </button>
           <button class="nav-btn nav-legends" data-go="legends">
@@ -92,8 +92,8 @@
             <span class="nav-arrow">›</span>
           </button>
           <button class="nav-btn nav-credits" data-go="credits">
-            <span class="nav-icon"><svg><use href="#i-star"/></svg></span>
-            <span class="nav-copy"><b>Credits</b><small>The legends behind the legends</small></span>
+            <span class="nav-icon"><svg><use href="#i-note"/></svg></span>
+            <span class="nav-copy"><b>Credits</b><small>Original game soundtrack and team</small></span>
             <span class="nav-arrow">›</span>
           </button>
         </nav>
@@ -115,7 +115,7 @@
       </div>
       <footer class="menu-foot">
         <div class="story-progress"><span>STORY</span><div class="progress-track"><i id="menu-progress-fill"></i></div><b id="menu-progress">0 / 5</b></div>
-        <div class="version">v2.0 · EXPANSION SOUNDTRACK</div>
+        <div class="version">v1.0 · ORIGINAL SOUNDTRACK</div>
       </footer>
     </section>
 
@@ -143,13 +143,7 @@
         <div class="head-badge"><svg><use href="#i-star"/></svg><b id="freeplay-stars">0</b></div>
       </header>
       <div class="freeplay-layout">
-        <div class="song-list-wrap">
-          <div class="song-filter-row">
-            <label class="field grow"><span>Collection</span><select id="song-filter" class="mini-select"></select></label>
-            <span class="song-filter-count" id="song-filter-count"></span>
-          </div>
-          <div class="song-list" id="song-list"></div>
-        </div>
+        <div class="song-list" id="song-list"></div>
         <aside class="song-detail" id="song-detail">
           <div class="detail-cover-wrap"><canvas id="detail-cover" width="440" height="220"></canvas><span class="cover-tag" id="detail-tag">SYNTHWAVE</span></div>
           <div class="detail-heading">
@@ -175,49 +169,6 @@
       </div>
     </section>
 
-    <section class="screen" id="screen-practice">
-      <header class="page-head">
-        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
-        <div class="page-title"><span class="eyebrow">No-fail rehearsal</span><h2>Practice</h2></div>
-        <div class="head-badge"><svg><use href="#i-play"/></svg></div>
-      </header>
-      <div class="practice-grid">
-        <div class="option-card practice-card">
-          <h3>Practice room</h3>
-          <label class="field"><span>Song</span><select id="practice-song"></select></label>
-          <label class="field"><span>Difficulty</span><select id="practice-diff"></select></label>
-          <div class="practice-meta">
-            <div><span class="eyebrow">Legend</span><b id="practice-char">Riff · The Neon Songbird</b></div>
-            <div><span class="eyebrow">Track</span><b id="practice-song-meta">—</b></div>
-          </div>
-          <p class="practice-note">Practice keeps health alive and never saves scores, stars or coins. Use it to learn a chart, then take the song to Freeplay for a ranked run.</p>
-          <button class="btn btn-primary btn-xl" id="practice-start"><svg><use href="#i-play"/></svg><span>Start practice</span></button>
-        </div>
-        <div class="option-card practice-card">
-          <h3>Records stay clean</h3>
-          <p class="option-note" id="practice-best">No record — practice never saves one</p>
-          <p class="option-note">Every difficulty from Beginner to Extreme is available here. Extreme charts use faster bursts, chords and longer holds, but practice never fails you.</p>
-          <div class="practice-badges">
-            <span>NO FAIL</span><span>NO COINS</span><span>NO RANK</span>
-          </div>
-          <div class="practice-tip">
-            <span class="eyebrow">Tip</span>
-            <p>Slow the note speed in Options, learn the pattern, then raise it again for the real run.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="screen" id="screen-credits">
-      <header class="page-head">
-        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
-        <div class="page-title"><span class="eyebrow">The people behind the noise</span><h2>Credits</h2></div>
-        <div class="head-badge"><svg><use href="#i-star"/></svg></div>
-      </header>
-      <div class="credits-grid" id="credits-body"></div>
-      <p class="legend-hint">RHYTHM LEGENDS is an original, procedurally generated game. No external or copyrighted assets are used.</p>
-    </section>
-
     <section class="screen" id="screen-editor">
       <header class="page-head">
         <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
@@ -231,7 +182,11 @@
             <h3>Build your own legend</h3>
             <p>Place arrows on a 16th-note grid, preview the beat, then take it to the stage. Your songs are saved on this device.</p>
           </div>
-          <button class="btn btn-primary btn-xl" id="btn-new-song"><span class="plus">+</span><span>New Song</span></button>
+          <div class="editor-hero-actions">
+            <input id="ed-import-audio" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" hidden />
+            <button class="btn btn-ghost btn-xl" id="btn-import-audio"><svg><use href="#i-note"/></svg><span>Import Audio</span></button>
+            <button class="btn btn-primary btn-xl" id="btn-new-song"><span class="plus">+</span><span>New Song</span></button>
+          </div>
         </div>
         <div class="custom-song-list" id="custom-song-list"></div>
       </div>
@@ -241,12 +196,6 @@
           <label class="field"><span>BPM</span><input id="ed-bpm" type="number" min="60" max="220" step="1" value="120" /></label>
           <label class="field"><span>Bars</span><select id="ed-bars"><option>8</option><option selected>16</option><option>24</option><option>32</option><option>48</option></select></label>
           <label class="field"><span>Style</span><select id="ed-style"><option value="synthwave">Synthwave</option><option value="pop">Bubble Pop</option><option value="electro">Electro</option><option value="future">Future Bass</option><option value="dnb">Drum &amp; Bass</option><option value="chip">Chiptune</option></select></label>
-        </div>
-        <div class="editor-audio-row">
-          <button class="tool-btn" id="ed-import-audio"><svg><use href="#i-note"/></svg><span>Import audio</span></button>
-          <input id="ed-audio-file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" hidden />
-          <span class="audio-status" id="ed-audio-info">No local audio — synthesized backing track</span>
-          <span class="audio-status bpm-status" id="ed-bpm-note"></span>
         </div>
         <div class="editor-toolbar">
           <div class="diff-tabs compact" id="ed-diffs"></div>
@@ -279,10 +228,7 @@
       </header>
       <div class="legend-tabs" id="legend-tabs">
         <button class="tab active" data-tab="characters">Characters</button>
-        <button class="tab" data-tab="collections">Collections</button>
         <button class="tab" data-tab="stages">Stages</button>
-        <button class="tab" data-tab="achievements">Achievements</button>
-        <button class="tab" data-tab="records">Records</button>
       </div>
       <div class="legend-grid" id="legend-grid"></div>
       <p class="legend-hint" id="legend-hint">Earn stars in Story Mode to unlock new playable legends. Coins unlock the rarest acts.</p>
@@ -307,7 +253,6 @@
           <label class="slider-row"><span>Audio offset <b id="val-offset">0 ms</b></span><input id="opt-offset" type="range" min="-200" max="200" value="0" /></label>
           <div class="switch-row"><div><b>Downscroll</b><small>Arrows fall from the top</small></div><button class="switch" id="opt-downscroll" role="switch"><i></i></button></div>
           <div class="switch-row"><div><b>AI Auto Player</b><small>Remember my last choice</small></div><button class="switch" id="opt-auto" role="switch"><i></i></button></div>
-          <div class="switch-row"><div><b>Character voices</b><small>Synth vocals during battles</small></div><button class="switch" id="opt-voices" role="switch"><i></i></button></div>
         </div>
         <div class="option-card">
           <h3>Controls &amp; display</h3>
@@ -328,6 +273,18 @@
           <p><b>Touch:</b> Tap the four arrow pads at the bottom. Keep your thumb held for golden hold notes.</p>
           <p>Hit arrows as they cross the receptors. Perfect timing builds combo and health. Miss too many and the crowd turns on you.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-credits">
+      <header class="page-head">
+        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
+        <div class="page-title"><span class="eyebrow">Made for the neon stage</span><h2>Credits</h2></div>
+      </header>
+      <div class="options-grid">
+        <div class="option-card help-card"><h3>RHYTHM LEGENDS</h3><p>An original browser rhythm game built with Canvas and the Web Audio API.</p></div>
+        <div class="option-card help-card"><h3>Design &amp; Development</h3><p>Original interface, characters, stages, charts, systems and procedural soundtrack.</p></div>
+        <div class="option-card help-card"><h3>Audio</h3><p>Every built-in song is synthesized live; no external music files are required.</p></div>
       </div>
     </section>
 
@@ -391,8 +348,6 @@
       <div class="hud-combo hidden" id="hud-combo"><b id="hud-combo-num">0</b><span>COMBO</span></div>
       <div class="hud-judge" id="hud-judge"></div>
       <div class="hud-auto hidden" id="hud-auto">AUTO PLAY</div>
-      <div class="hud-practice hidden" id="hud-practice">PRACTICE · NO FAIL</div>
-      <div class="hud-boss hidden" id="hud-boss"><span>BOSS</span><b id="hud-boss-phase">OVERTURE</b></div>
       <button class="pause-btn" id="btn-pause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
     </div>
     <div id="touch-controls" class="hidden">

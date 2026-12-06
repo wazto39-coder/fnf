@@ -93,9 +93,6 @@ export class RhythmGame {
     this.stageId = opts.stageId || this.def.stage;
     this.auto = !!(opts.auto ?? this.settings.auto);
     this.practice = !!opts.practice;
-    this.isBoss = !!this.def.boss;
-    this.bossPhases = Array.isArray(this.def.bossPhases) ? this.def.bossPhases : null;
-    this.bossPhase = -1;
     this.playerVoice = CHARACTER_VOICES[this.playerChar] || CHARACTER_VOICES.riff;
     this.opponentVoice = CHARACTER_VOICES[this.def.opponent] || CHARACTER_VOICES.vex;
     this.practiceHintShown = false;
@@ -169,8 +166,6 @@ export class RhythmGame {
       songMeta: document.getElementById('hud-song-meta'),
       autoBadge: document.getElementById('hud-auto'),
       practiceBadge: document.getElementById('hud-practice'),
-      bossBadge: document.getElementById('hud-boss'),
-      bossPhase: document.getElementById('hud-boss-phase'),
       pauseOverlay: document.getElementById('pause-overlay'),
       pauseSong: document.getElementById('pause-song'),
       pauseAuto: document.getElementById('pause-auto'),
@@ -212,12 +207,6 @@ export class RhythmGame {
     if (this.el.practiceBadge) {
       this.el.practiceBadge.classList.toggle('hidden', !this.practice);
       this.el.practiceBadge.textContent = 'PRACTICE · NO FAIL';
-    }
-    if (this.el.bossBadge) {
-      this.el.bossBadge.classList.toggle('hidden', !this.isBoss);
-      if (this.isBoss && this.el.bossPhase) {
-        this.el.bossPhase.textContent = this.bossPhases?.[0] || 'BOSS';
-      }
     }
     this.el.pauseSong.textContent = `${this.def.title} · ${meta.label}${this.practice ? ' · Practice' : ''}`;
     this.el.pauseAuto.setAttribute('aria-checked', this.auto ? 'true' : 'false');
@@ -936,23 +925,6 @@ export class RhythmGame {
     }, won ? 1450 : 1150);
   }
 
-  updateBossPhase() {
-    if (!this.isBoss || !this.bossPhases?.length || this.time < 0) return;
-    const span = Math.max(1, this.duration);
-    const idx = clamp(Math.floor((this.time / span) * this.bossPhases.length), 0, this.bossPhases.length - 1);
-    if (idx === this.bossPhase) return;
-    this.bossPhase = idx;
-    const label = this.bossPhases[idx];
-    if (this.el.bossPhase) this.el.bossPhase.textContent = label;
-    if (idx > 0) {
-      this.flash = 0.22;
-      this.flashColor = '#ff2d55';
-      this.shake = Math.max(this.shake, 9);
-      this.showJudge(label, '#ff7eb6');
-      this.spawnBurst(this.w * 0.5, this.h * 0.38, '#ff2d55', 28);
-    }
-  }
-
   update(dt) {
     if (this.destroyed) return;
     this.time = this.audio.getSongTime() - this.offsetMs;
@@ -965,7 +937,6 @@ export class RhythmGame {
       this.updateAnimations(dt);
       return;
     }
-    this.updateBossPhase();
     this.updateOpponent();
     this.updateNotes(dt);
     this.updateAnimations(dt);
@@ -1031,17 +1002,6 @@ export class RhythmGame {
       ctx.globalAlpha = a;
       ctx.drawImage(this.vignetteSprite, 0, 0, w, h);
       ctx.globalAlpha = 1;
-    }
-    // boss aura — a breathing crimson edge that intensifies with each phase
-    if (this.isBoss && !reduced) {
-      const phaseBoost = 1 + Math.max(0, this.bossPhase) * 0.35;
-      const pulse = 0.1 + beatPulse * 0.1 * phaseBoost;
-      const aura = ctx.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.25, w / 2, h * 0.45, Math.max(w, h) * 0.72);
-      aura.addColorStop(0, 'rgba(255,45,85,0)');
-      aura.addColorStop(0.72, `rgba(255,45,85,${pulse * 0.35})`);
-      aura.addColorStop(1, `rgba(255,45,85,${pulse})`);
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, w, h);
     }
     // flash
     if (this.flash > 0) {

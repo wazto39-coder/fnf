@@ -15,22 +15,17 @@ The included `start.sh` starts the OMGithub static runtime.
 
 ## Features
 
-- **Four-lane rhythm battles** with music-synced scrolling notes, hold notes, chords, timing judgments (`Sick / Great / Good / Bad / Miss`), combo, accuracy, health, score and win/lose results.
+- **Four-lane rhythm battles** with music-synced scrolling notes, hold notes, timing judgments (`Sick / Great / Good / Bad / Miss`), combo, accuracy, health, score and win/lose results.
 - **Story Mode** — five original weeks with dialogue, rival legends, stage art and unlockable characters: Echo, Mochi, Bolt, Luna and Nyx.
-- **29 playable legends** — the original roster plus 20 expansion characters, each with an original personality, procedural outfit, voice, motion set, theme and six-song set.
-- **129 tracks** — nine original songs, 120 expansion songs and a bonus track, covering synthwave, pop, electro, future bass, drum & bass, chiptune and more.
-- **Seven difficulties** — Beginner, Easy, Normal, Hard, Expert, Insane and Extreme. Charts scale in density, holds, chords and controlled bursts, and every higher difficulty keeps at least the lower difficulty's playable backbone.
-- **Boss acts** — 30 boss tracks with exclusive stages, multi-phase presentation, phase banners and a dedicated boss HUD.
-- **Freeplay** — every built-in song plus your own charts, with collection/boss filters and per-difficulty best scores and star ratings.
-- **Practice** — no-fail rehearsal for every song and difficulty. Practice never saves scores, stars, coins, plays or records.
+- **Freeplay** — every built-in song plus your own charts, with Easy, Normal, Hard and Expert difficulties and per-difficulty best scores and star ratings.
+- **Six original songs** across synthwave, bubblegum pop, electro, future bass, drum & bass and chiptune, plus a bonus track unlocked with stars.
 - **AI Auto Player** — watch any chart play itself. Auto runs do not save scores or award coins, but Story progress is still allowed.
-- **Beatmap Studio** — create, edit, preview, test and delete custom charts with a tap/drag grid, hold-note tool, BPM/bars/style controls, seven difficulty tabs and timeline.
-- **Local audio import** — load your own MP3/WAV/OGG/M4A audio into the editor. Tracks are stored in IndexedDB, tempo is auto-detected, and BPM can always be overridden manually.
-- **Legends hub** — character selection, per-character collections, stage selection, achievements, and difficulty ranking records. Story clears unlock rivals; coins unlock the rest of the roster.
-- **Options** — master/music/SFX volume, note speed, audio offset, downscroll, auto play, character voices, reduced motion, hit sounds, touch-control mode and control size.
+- **Beatmap Studio** — create, edit, preview, test and delete custom charts with a tap/drag grid, hold-note tool, BPM/bars/style controls and timeline.
+- **Legends** — choose playable characters and stages. Story clears unlock rivals; coins unlock Vex, Glitch and Golden Riff.
+- **Options** — master/music/SFX volume, note speed, audio offset, downscroll, auto play, reduced motion, hit sounds, touch-control mode and control size.
 - **Mobile-ready** — responsive portrait/landscape layouts, large touch arrows, safe-area padding and adjustable control size.
-- **Persistent progress** — scores, stars, coins, unlocks, achievements, boss clears, settings and custom charts are saved to `localStorage`.
-- **Procedural presentation** — animated menus, vector characters with directional singing poses, 18 stage scenes, particles, screen shake, flashes and results animations.
+- **Persistent progress** — scores, stars, coins, unlocks, settings and custom charts are saved to `localStorage`.
+- **Procedural presentation** — animated menus, vector characters with directional singing poses, six stage scenes, particles, screen shake, flashes and results animations.
 
 ## Controls
 
@@ -48,26 +43,22 @@ index.html            screens, HUD, overlays, SVG icon sprite
 styles.css            visual system, responsive layouts, animations
 manifest.webmanifest  PWA metadata
 icon.svg              app icon
-src/main.js           navigation, story/freeplay/practice/legends/credits/options, battle flow
-src/game.js           rhythm engine, note logic, scoring, boss phases, rendering
-src/audio.js          Web Audio synthesizer, buffer playback, scheduler and SFX
-src/songs.js          song definitions, arrangements and seven-difficulty chart generation
-src/characters.js     original + expansion character roster and procedural drawing
+src/main.js           navigation, story/freeplay/legends/options, battle flow
+src/game.js           rhythm engine, note logic, scoring, rendering
+src/audio.js          Web Audio synthesizer, scheduler and SFX
+src/songs.js          song definitions, arrangements and chart generation
+src/characters.js     original character roster and procedural drawing
 src/stages.js         stage backgrounds and menu scene rendering
-src/expansion.js      20 expansion legends, 120 songs, stages, achievements, credits
-src/audio-import.js   IndexedDB audio storage and BPM/onset analysis
 src/story.js          story weeks, dialogue and unlock metadata
-src/editor.js         Beatmap Studio home, grid editor and local-audio import
-src/save.js           defaults, persistence, scores, achievements and unlock helpers
+src/editor.js         Beatmap Studio home and grid editor
+src/save.js           defaults, persistence, scores and unlock helpers
 src/util.js           math, color, storage and canvas helpers
 ```
 
 ## Notes
 
 - Music is synthesized live with the Web Audio API; no audio files are downloaded.
-- Imported local audio stays on your device in IndexedDB. The game never uploads it.
 - Charts for built-in songs are generated deterministically from each song's seed and difficulty.
-- Practice runs are intentionally ephemeral and bypass score, star, coin and record persistence.
 - Append `?debug` to the URL to expose `window.__rhythmLegends` for inspection.
 - Progress can be cleared from **Options → Reset all progress**.
 

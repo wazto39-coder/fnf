@@ -1,5 +1,4 @@
 import { clamp, mulberry32, hashString, midiToFreq, pick, chance } from './util.js';
-import { EXPANSION_SONGS } from './expansion.js';
 
 /* ============================================================
    RHYTHM LEGENDS — original soundtrack + chart composer
@@ -11,10 +10,6 @@ export const SCALES = {
   minor: [0, 2, 3, 5, 7, 8, 10],
   major: [0, 2, 4, 5, 7, 9, 11],
   dorian: [0, 2, 3, 5, 7, 9, 10],
-  phrygian: [0, 1, 3, 5, 7, 8, 10],
-  lydian: [0, 2, 4, 6, 7, 9, 11],
-  harmonic: [0, 2, 3, 5, 7, 8, 11],
-  pentatonic: [0, 2, 4, 7, 9, 11, 14],
 };
 
 const CH = {
@@ -42,34 +37,7 @@ const CH = {
   Csm: { bass: 49, notes: [56, 61, 64] },
 };
 
-const CHORD_QUALITIES = {
-  maj: [0, 4, 7],
-  min: [0, 3, 7],
-  dim: [0, 3, 6],
-  aug: [0, 4, 8],
-  maj7: [0, 4, 7, 11],
-  min7: [0, 3, 7, 10],
-  dom7: [0, 4, 7, 10],
-  sus2: [0, 2, 7],
-  sus4: [0, 5, 7],
-};
-const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
-
-/* Expansion songs describe progressions as scale-degree + quality pairs. */
-function chordsFor(def) {
-  if (def.chords) return def.chords;
-  const prog = def.prog || [[0, 'min'], [5, 'maj'], [3, 'maj'], [7, 'maj']];
-  return prog.map(([degree, quality]) => {
-    const root = def.key + MAJOR_STEPS[((degree % 7) + 7) % 7] + Math.floor(degree / 7) * 12;
-    const intervals = CHORD_QUALITIES[quality] || CHORD_QUALITIES.maj;
-    return {
-      bass: root - 12,
-      notes: intervals.map(i => root + i),
-    };
-  });
-}
-
-const BASE_SONGS = [
+export const SONGS = [
   {
     id: 'neon-dawn', title: 'Neon Dawn', artist: 'Riff vs Vex', opponent: 'vex',
     stage: 'neon', bpm: 112, bars: 32, genre: 'Synthwave', tag: 'SYNTHWAVE',
@@ -145,9 +113,6 @@ const BASE_SONGS = [
   },
 ];
 
-/* Phase 11–20 catalog: 120 new original tracks appended without touching the originals. */
-export const SONGS = [...BASE_SONGS, ...EXPANSION_SONGS];
-
 export const SONG_BY_ID = Object.fromEntries(SONGS.map(s => [s.id, s]));
 
 const LANE_PATTERNS = [
@@ -187,31 +152,6 @@ const BASS_PATTERNS = {
 };
 
 function arrangementFor(bars) {
-  if (bars >= 64) {
-    return [
-      { start: 0, end: 2, type: 'intro' },
-      { start: 2, end: 10, type: 'verse', sides: ['o', 'o', 'p', 'p', 'o', 'o', 'p', 'p'] },
-      { start: 10, end: 18, type: 'prechorus', sides: ['o', 'p', 'o', 'p', 'o', 'p', 'o', 'p'] },
-      { start: 18, end: 30, type: 'chorus', sides: ['o', 'o', 'p', 'p', 'o', 'o', 'p', 'p'] },
-      { start: 30, end: 38, type: 'bridge', sides: ['o', 'p', 'o', 'p'] },
-      { start: 38, end: 44, type: 'breakdown', sides: ['o', 'p', 'o', 'p'] },
-      { start: 44, end: 56, type: 'chorus', sides: ['o', 'o', 'p', 'p', 'o', 'o', 'p', 'p'] },
-      { start: 56, end: 62, type: 'solo', sides: ['p', 'p', 'o', 'o', 'p', 'p'] },
-      { start: 62, end: 64, type: 'outro' },
-    ];
-  }
-  if (bars >= 48) {
-    return [
-      { start: 0, end: 2, type: 'intro' },
-      { start: 2, end: 10, type: 'verse', sides: ['o', 'o', 'p', 'p', 'o', 'o', 'p', 'p'] },
-      { start: 10, end: 16, type: 'prechorus', sides: ['o', 'p', 'o', 'p', 'o', 'p'] },
-      { start: 16, end: 26, type: 'chorus', sides: ['o', 'o', 'p', 'p', 'o', 'o', 'p', 'p'] },
-      { start: 26, end: 32, type: 'bridge', sides: ['o', 'p', 'o', 'p'] },
-      { start: 32, end: 38, type: 'breakdown', sides: ['o', 'p', 'o', 'p'] },
-      { start: 38, end: 46, type: 'chorus', sides: ['o', 'o', 'p', 'p', 'o', 'o', 'p', 'p'] },
-      { start: 46, end: 48, type: 'outro' },
-    ];
-  }
   if (bars >= 36) {
     return [
       { start: 0, end: 2, type: 'intro' },
@@ -348,16 +288,6 @@ function addBassAndPads(events, def, bar, barStart, barMs, stepMs, chord, sectio
   }
 }
 
-const DIFF_CHART_CONFIG = {
-  beginner: { base: 0.55, downbeat: 0.72, eighth: 0, sixteenth: 0, chord: 0, hold: 0.03, holdLen: 2, burst: 0 },
-  easy:     { base: 0.82, downbeat: 0.94, eighth: 0.22, sixteenth: 0, chord: 0, hold: 0.07, holdLen: 2, burst: 0 },
-  normal:   { base: 1, downbeat: 1, eighth: 0.52, sixteenth: 0.05, chord: 0.01, hold: 0.12, holdLen: 4, burst: 0 },
-  hard:     { base: 1, downbeat: 1, eighth: 0.72, sixteenth: 0.18, chord: 0.03, hold: 0.18, holdLen: 4, burst: 0.08 },
-  expert:   { base: 1, downbeat: 1, eighth: 0.84, sixteenth: 0.3, chord: 0.06, hold: 0.24, holdLen: 6, burst: 0.16 },
-  insane:   { base: 1, downbeat: 1, eighth: 0.92, sixteenth: 0.43, chord: 0.12, hold: 0.28, holdLen: 6, burst: 0.3 },
-  extreme:  { base: 1, downbeat: 1, eighth: 1, sixteenth: 0.54, chord: 0.2, hold: 0.3, holdLen: 8, burst: 0.46 },
-};
-
 function makeCharts(baseNotes, def, barMs, stepMs, rng) {
   const playerByBar = new Map();
   for (const n of baseNotes) {
@@ -367,14 +297,13 @@ function makeCharts(baseNotes, def, barMs, stepMs, rng) {
   }
 
   const makeDiff = (diff) => {
-    const cfg = DIFF_CHART_CONFIG[diff] || DIFF_CHART_CONFIG.normal;
     const notes = [];
     const bars = [...playerByBar.keys()].sort((a, b) => a - b);
-    const diffIndex = Math.max(0, Object.keys(DIFF_CHART_CONFIG).indexOf(diff));
     for (const bar of bars) {
-      const base = playerByBar.get(bar).slice().sort((a, b) => a.step - b.step);
+      const base = playerByBar.get(bar).sort((a, b) => a.step - b.step);
+      const stepSet = new Map(base.map(n => [n.step, n]));
       const used = new Set();
-      const laneSeq = LANE_PATTERNS[(bar + diffIndex * 2) % LANE_PATTERNS.length];
+      const laneSeq = LANE_PATTERNS[(bar + diff.length) % LANE_PATTERNS.length];
       const nearestLane = (step) => {
         let best = base[0]?.lane ?? 0, bd = 99;
         for (const n of base) {
@@ -384,79 +313,64 @@ function makeCharts(baseNotes, def, barMs, stepMs, rng) {
         return best;
       };
       const add = (step, lane, lenSteps = 0) => {
-        if (step < 0 || step > 15) return false;
-        lane = ((lane % 4) + 4) % 4;
+        if (step < 0 || step > 15) return;
         const key = `${step}:${lane}`;
-        if (used.has(key)) return false;
+        if (used.has(key)) return;
         used.add(key);
         notes.push({
           t: bar * barMs + step * stepMs, lane, len: lenSteps * stepMs,
           side: 'p', step, bar,
         });
-        return true;
       };
       const fillLane = (i) => laneSeq[i % laneSeq.length];
-      let fillIndex = 0;
 
-      // The song's composed player phrase is the backbone of every chart.
-      for (const n of base) {
-        if (diff === 'beginner' && n.step % 4 !== 0) continue;
-        if (diff === 'easy' && n.step % 2 !== 0) continue;
-        if (diff === 'normal' && n.step % 2 !== 0 && !chance(rng, 0.6)) continue;
-        if (chance(rng, cfg.base) || n.step === 0) add(n.step, n.lane);
-      }
-
-      // Fill the grid with a density curve that grows fairly across the seven levels.
-      for (let s = 0; s < 16; s++) {
-        const downbeat = s % 4 === 0;
-        const eighth = s % 2 === 0;
-        let p = 0;
-        if (downbeat) p = cfg.downbeat;
-        else if (eighth) p = cfg.eighth;
-        else p = cfg.sixteenth;
-        if (p <= 0) continue;
-        if (used.size && [...used].some(k => k.startsWith(`${s}:`))) continue;
-        if (!chance(rng, p)) continue;
-        add(s, fillLane(fillIndex++));
-      }
-
-      // Higher difficulties introduce deliberate two-lane chords on strong beats.
-      if (cfg.chord > 0) {
-        for (const s of [0, 4, 8, 12]) {
-          if (!chance(rng, cfg.chord)) continue;
-          const existing = notes.find(n => n.bar === bar && n.step === s);
-          const lane = existing ? (existing.lane + 2) % 4 : fillLane(fillIndex++);
-          add(s, lane);
+      if (diff === 'beginner') {
+        for (const q of [0, 8]) {
+          if (chance(rng, 0.9) || q === 0) add(q, stepSet.has(q) ? stepSet.get(q).lane : nearestLane(q));
+        }
+      } else if (diff === 'easy') {
+        for (const q of [0, 4, 8, 12]) {
+          if (chance(rng, 0.9) || q === 0) add(q, stepSet.has(q) ? stepSet.get(q).lane : nearestLane(q));
+        }
+      } else if (diff === 'normal') {
+        for (const n of base) if (n.step % 2 === 0) add(n.step, n.lane);
+        let i = 0;
+        for (const q of [0, 4, 8, 12]) {
+          if (!used.has(`${q}:${stepSet.get(q)?.lane}`) && !stepSet.has(q)) add(q, fillLane(i));
+          i++;
+        }
+      } else if (diff === 'hard') {
+        for (const n of base) add(n.step, n.lane);
+        let i = 0;
+        for (let s = 0; s < 16; s += 2) {
+          if (!stepSet.has(s) && chance(rng, 0.3)) add(s, fillLane(i));
+          i++;
+        }
+      } else {
+        for (const n of base) add(n.step, n.lane);
+        const fillChance = diff === 'expert' ? 0.32 : diff === 'insane' ? 0.43 : 0.54;
+        for (let s = 0; s < 16; s++) {
+          if (!stepSet.has(s) && chance(rng, fillChance)) add(s, fillLane(s + bar));
+        }
+        if (diff === 'expert' && chance(rng, 0.22)) {
+          const s = chance(rng, 0.5) ? 0 : 8;
+          add(s, fillLane(3));
         }
       }
 
-      // Extreme/Insane get controlled 16th bursts at phrase ends, never random walls.
-      if (cfg.burst > 0 && chance(rng, cfg.burst)) {
-        const start = chance(rng, 0.5) ? 8 : 12;
-        for (let s = start; s < start + 4; s++) {
-          if (chance(rng, 0.72)) add(s, fillLane(fillIndex++));
-        }
-      }
-
-    }
-
-    // Holds are placed after the whole chart exists so tails can never
-    // swallow a note in the next bar. One hold per lane at a time.
-    const sorted = notes.slice().sort((a, b) => a.t - b.t || a.lane - b.lane);
-    const holdUntil = [0, 0, 0, 0];
-    for (const n of sorted) {
-      if (n.len > 0 || n.step < 8) continue;
-      if (n.t < holdUntil[n.lane]) continue;
-      if (!chance(rng, cfg.hold)) continue;
-      const end = n.t + cfg.holdLen * stepMs;
-      const conflict = sorted.some(o => o !== n && o.lane === n.lane && o.t > n.t && o.t < end);
-      if (!conflict) {
-        n.len = cfg.holdLen * stepMs;
-        holdUntil[n.lane] = end;
+      // Holds are sparse on the fastest charts and never overlap another note in their lane.
+      const holdChance = diff === 'easy' ? 0.06 : diff === 'normal' ? 0.14 : diff === 'hard' ? 0.2 : diff === 'expert' ? 0.26 : diff === 'insane' ? 0.24 : 0.22;
+      const sorted = notes.slice().sort((a, b) => a.t - b.t);
+      for (const n of sorted) {
+        if (n.len > 0 || n.step < 12) continue;
+        if (!chance(rng, holdChance)) continue;
+        const lenSteps = diff === 'easy' ? 2 : diff === 'normal' ? 4 : diff === 'hard' ? 4 : diff === 'expert' ? 6 : 4;
+        const conflict = sorted.some(o => o !== n && o.lane === n.lane && o.t > n.t && o.t < n.t + lenSteps * stepMs);
+        if (!conflict) n.len = lenSteps * stepMs;
       }
     }
     notes.sort((a, b) => a.t - b.t || a.lane - b.lane);
-    return { player: notes, count: notes.length, difficulty: diff };
+    return { player: notes, count: notes.length };
   };
 
   const opponent = [];
@@ -468,53 +382,12 @@ function makeCharts(baseNotes, def, barMs, stepMs, rng) {
   opponent.sort((a, b) => a.t - b.t || a.lane - b.lane);
 
   const chart = {};
-  DIFFICULTIES.forEach((d, i) => {
+  for (const [rating, d] of DIFFICULTIES.entries()) {
     const c = makeDiff(d);
     c.opponent = opponent;
     c.opponentCount = opponent.length;
-    c.rating = i + 1;
+    c.rating = rating + 1;
     chart[d] = c;
-  });
-
-  // Difficulty must never go backwards: a higher level may add notes,
-  // but it never removes the previous level's playable backbone.
-  const barList = [...playerByBar.keys()].sort((a, b) => a - b);
-  const prioritySteps = [0, 4, 8, 12, 2, 6, 10, 14, 1, 3, 5, 7, 9, 11, 13, 15];
-  for (let i = 1; i < DIFFICULTIES.length; i++) {
-    const prev = chart[DIFFICULTIES[i - 1]];
-    const cur = chart[DIFFICULTIES[i]];
-    if (cur.count >= prev.count) continue;
-    const safe = (t, lane, len = 0) => !cur.player.some((o) => o.lane === lane && (
-      Math.abs(o.t - t) < 0.5
-      || (o.len > 0 && t > o.t && t < o.t + o.len)
-      || (len > 0 && o.t > t && o.t < t + len)
-    ));
-    const keys = new Set(cur.player.map((n) => `${n.bar}:${n.step}:${n.lane}`));
-    for (const n of prev.player) {
-      if (cur.count >= prev.count) break;
-      const key = `${n.bar}:${n.step}:${n.lane}`;
-      if (keys.has(key) || !safe(n.t, n.lane)) continue;
-      cur.player.push({ ...n, len: 0 });
-      keys.add(key);
-      cur.count++;
-    }
-    if (cur.count < prev.count) {
-      outer: for (const bar of barList) {
-        for (const step of prioritySteps) {
-          for (let lane = 0; lane < 4; lane++) {
-            if (cur.count >= prev.count) break outer;
-            const key = `${bar}:${step}:${lane}`;
-            if (keys.has(key)) continue;
-            const t = bar * barMs + step * stepMs;
-            if (!safe(t, lane)) continue;
-            cur.player.push({ t, lane, len: 0, side: 'p', step, bar });
-            keys.add(key);
-            cur.count++;
-          }
-        }
-      }
-    }
-    cur.player.sort((a, b) => a.t - b.t || a.lane - b.lane);
   }
   return chart;
 }
@@ -531,12 +404,11 @@ export function buildSong(def) {
   const events = [];
   const baseNotes = [];
   const phraseCache = new Map();
-  const chords = chordsFor(def);
 
   for (let bar = 0; bar < bars; bar++) {
     const section = sectionForBar(arr, bar);
     const barStart = bar * barMs;
-    const chord = chords[bar % chords.length];
+    const chord = def.chords[bar % def.chords.length];
     const idx = bar - section.start;
     const side = section.sides ? section.sides[idx % section.sides.length] : null;
     const phraseType = section.type;
@@ -589,7 +461,7 @@ export function buildSong(def) {
 
   // final chord + crash
   const endT = bars * barMs;
-  const lastChord = chords[(bars - 1) % chords.length];
+  const lastChord = def.chords[(bars - 1) % def.chords.length];
   for (const n of lastChord.notes) {
     events.push({ t: endT - barMs * 0.5, type: 'pad', freq: midiToFreq(n + 12), dur: barMs * 1.4, vel: 0.3, wave: def.padWave || 'triangle' });
   }
@@ -601,7 +473,7 @@ export function buildSong(def) {
     def, bpm, bars, barMs, stepMs, beatMs,
     duration: endT + 1600,
     events, chart,
-    firstNote: Math.min(...DIFFICULTIES.map(d => chart[d]?.player[0]?.t ?? Infinity)),
+    firstNote: Math.min(...DIFFICULTIES.map(d => chart[d].player[0]?.t ?? Infinity)), 
   };
 }
 
@@ -641,7 +513,6 @@ export function buildCustomSong(custom, difficulty) {
     id: `custom:${custom.id}`, title: custom.title || 'Untitled Anthem', artist: 'You',
     opponent: 'glitch', stage: custom.stage || 'arcade', bpm: custom.bpm || 120,
     bars: custom.bars || 16, genre: 'Custom', tag: 'CUSTOM', custom: true,
-    audioId: custom.audioId || null,
     key: style.key, scale: style.scale, chords: style.chords, drums: style.drums,
     leadWave: style.leadWave, altWave: style.altWave, bassWave: style.bassWave,
     padWave: style.padWave, arpWave: style.arpWave,
@@ -754,11 +625,11 @@ export function buildMenuTheme() {
 
 export const DIFFICULTIES = ['beginner', 'easy', 'normal', 'hard', 'expert', 'insane', 'extreme'];
 export const DIFFICULTY_META = {
-  beginner: { label: 'Beginner', color: '#b9aee0', mult: 0.5, rating: 1 },
-  easy: { label: 'Easy', color: '#7dff8e', mult: 0.7, rating: 2 },
-  normal: { label: 'Normal', color: '#35e4ff', mult: 1, rating: 3 },
-  hard: { label: 'Hard', color: '#ffb03a', mult: 1.35, rating: 4 },
-  expert: { label: 'Expert', color: '#ff3d8b', mult: 1.7, rating: 5 },
-  insane: { label: 'Insane', color: '#c06bff', mult: 2.1, rating: 6 },
-  extreme: { label: 'Extreme', color: '#ff2d2d', mult: 2.6, rating: 7 },
+  beginner: { label: 'Beginner', color: '#a8ffbd', mult: 0.55 },
+  easy: { label: 'Easy', color: '#7dff8e', mult: 0.7 },
+  normal: { label: 'Normal', color: '#35e4ff', mult: 1 },
+  hard: { label: 'Hard', color: '#ffb03a', mult: 1.35 },
+  expert: { label: 'Expert', color: '#ff3d8b', mult: 1.7 },
+  insane: { label: 'Insane', color: '#b66bff', mult: 2 },
+  extreme: { label: 'Extreme', color: '#ff5b5b', mult: 2.4 },
 };

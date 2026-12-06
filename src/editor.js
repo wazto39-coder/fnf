@@ -1,7 +1,6 @@
 import { clamp, fillRound, hashString } from './util.js';
 import { LANE_COLORS } from './characters.js';
 import { buildCustomSong, DIFFICULTIES, DIFFICULTY_META } from './songs.js';
-import { importLocalAudio, loadAudioBuffer } from './audio-import.js';
 
 const $ = (id) => document.getElementById(id);
 const LANE_GLYPH = ['◀', '▼', '▲', '▶'];
@@ -51,18 +50,12 @@ export class BeatmapEditor {
       test: $('ed-test'),
       newBtn: $('btn-new-song'),
       count: $('editor-count'),
-      audioFile: $('ed-audio-file'),
-      importAudio: $('ed-import-audio'),
-      audioInfo: $('ed-audio-info'),
-      bpmNote: $('ed-bpm-note'),
     };
     this.bind();
   }
 
   bind() {
     if (this.el.newBtn) this.el.newBtn.onclick = () => this.newSong();
-    if (this.el.importAudio && this.el.audioFile) this.el.importAudio.onclick = () => this.el.audioFile.click();
-    if (this.el.audioFile) this.el.audioFile.onchange = () => this.importAudio();
     if (this.el.save) this.el.save.onclick = () => this.save();
     if (this.el.test) this.el.test.onclick = () => this.test();
     if (this.el.play) this.el.play.onclick = () => this.togglePreview();
@@ -102,10 +95,7 @@ export class BeatmapEditor {
     if (this.el.bpm) this.el.bpm.onchange = () => {
       if (!this.draft) return;
       this.draft.bpm = clamp(Number(this.el.bpm.value) || 120, 60, 220);
-      this.draft.bpmSource = 'manual';
       this.el.bpm.value = this.draft.bpm;
-      this.dirty = true;
-      this.updateAudioInfo();
     };
     if (this.el.name) this.el.name.oninput = () => { if (this.draft) { this.draft.title = this.el.name.value; this.dirty = true; } };
     if (this.el.style) this.el.style.onchange = () => { if (this.draft) { this.draft.style = this.el.style.value; this.dirty = true; } };
@@ -163,7 +153,6 @@ export class BeatmapEditor {
         <p>${song.bars} bars · ${STYLE_LABEL[song.style] || song.style} · ${total} notes</p>
         <div class="custom-meta">
           <span class="mini">${song.bpm} BPM</span>
-          ${song.audioId ? '<span class="mini audio-badge">LOCAL AUDIO</span>' : ''}
           ${DIFFICULTIES.map((d, i) => `<span class="mini">${DIFFICULTY_META[d].label} ${counts[i]}</span>`).join('')}
         </div>
         <div class="custom-card-actions">
@@ -194,7 +183,7 @@ export class BeatmapEditor {
       id: `custom-${Date.now().toString(36)}-${Math.floor(Math.random() * 999)}`,
       title: `My Anthem ${n}`,
       bpm: 120, bars: 16, style: 'synthwave', stage: 'arcade',
-      charts: Object.fromEntries(DIFFICULTIES.map((d) => [d, []])),
+      charts: Object.fromEntries(DIFFICULTIES.map((difficulty) => [difficulty, []])),
       createdAt: Date.now(),
     };
     this.openWorkspace(draft);
@@ -203,7 +192,7 @@ export class BeatmapEditor {
 
   edit(song) {
     const draft = JSON.parse(JSON.stringify(song));
-    draft.charts = draft.charts || {};
+    draft.charts = draft.charts || Object.fromEntries(DIFFICULTIES.map((difficulty) => [difficulty, []]));
     for (const d of DIFFICULTIES) if (!Array.isArray(draft.charts[d])) draft.charts[d] = [];
     this.openWorkspace(draft);
   }
@@ -224,72 +213,7 @@ export class BeatmapEditor {
     this.el.zoom.value = String(this.zoom);
     this.syncMeta();
     this.syncScroll();
-    this.updateAudioInfo();
     requestAnimationFrame(() => { this.draw(); });
-  }
-
-  async importAudio() {
-    if (!this.draft || !this.el.audioFile) return;
-    const file = this.el.audioFile.files?.[0];
-    this.el.audioFile.value = '';
-    if (!file) return;
-    this.toast('Analysing audio…');
-    try {
-      const info = await importLocalAudio(file);
-      this.draft.audioId = info.id;
-      this.draft.audioName = info.name;
-      this.draft.audioDuration = info.duration;
-      this.draft.bpm = Math.round(info.bpm);
-      this.draft.bpmSource = 'analysed';
-      this.draft.bpmConfidence = info.confidence;
-      this.el.bpm.value = this.draft.bpm;
-      // Fit the chart length to the imported track without losing existing notes.
-      const barMs = 240000 / this.draft.bpm;
-      const bars = clamp(Math.ceil((info.duration * 1000) / barMs), 4, 64);
-      if (![...this.el.bars.options].some((o) => Number(o.value) === bars)) {
-        const opt = document.createElement('option');
-        opt.value = String(bars);
-        opt.textContent = String(bars);
-        this.el.bars.appendChild(opt);
-      }
-      this.draft.bars = bars;
-      this.el.bars.value = String(bars);
-      const max = bars * 16;
-      for (const d of DIFFICULTIES) {
-        this.draft.charts[d] = (this.draft.charts[d] || []).filter((n) => n.step < max);
-      }
-      this.dirty = true;
-      this.syncMeta();
-      this.updateAudioInfo();
-      this.clampScroll();
-      this.draw();
-      if (info.confidence < 0.35) {
-        this.toast('Low BPM confidence — tap the BPM field to override it manually');
-      } else {
-        this.toast(`Audio imported · ${this.draft.bpm} BPM (${Math.round(info.confidence * 100)}% confidence)`);
-      }
-    } catch (err) {
-      this.toast(err?.message || 'Could not import that audio file');
-    }
-  }
-
-  updateAudioInfo() {
-    if (!this.el.audioInfo) return;
-    if (!this.draft?.audioId) {
-      this.el.audioInfo.textContent = 'No local audio — synthesized backing track';
-      if (this.el.bpmNote) this.el.bpmNote.textContent = '';
-      return;
-    }
-    const name = this.draft.audioName || 'Imported audio';
-    this.el.audioInfo.textContent = `Audio: ${name}`;
-    if (this.el.bpmNote) {
-      if (this.draft.bpmSource === 'manual') {
-        this.el.bpmNote.textContent = 'BPM: manual override';
-      } else {
-        const conf = Math.round((this.draft.bpmConfidence || 0) * 100);
-        this.el.bpmNote.textContent = `BPM: auto-detected · ${conf}% confidence${conf < 35 ? ' · check manually' : ''}`;
-      }
-    }
   }
 
   syncMeta() {
@@ -345,13 +269,7 @@ export class BeatmapEditor {
     await this.audio.ensure();
     this.stopPreview();
     this.previewSong = buildCustomSong(this.draft, this.diff);
-    const buffer = this.draft.audioId ? await loadAudioBuffer(this.draft.audioId) : null;
-    if (buffer) {
-      this.previewSong.audioBuffer = buffer;
-      this.audio.startBuffer(buffer, { leadIn: 0.08 });
-    } else {
-      this.audio.startSong(this.previewSong.events, { leadIn: 0.08 });
-    }
+    this.audio.startSong(this.previewSong.events, { leadIn: 0.08 });
     this.playing = true;
     this.playhead = 0;
     this.el.play.classList.add('active');

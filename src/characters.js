@@ -1,5 +1,4 @@
 import { clamp, lerp, TAU, fillRound, ellipse, shade, hexToRgba, hashString } from './util.js';
-import { EXPANSION_CHARACTERS, EXPANSION_VOICES } from './expansion.js';
 
 /* ============================================================
    RHYTHM LEGENDS — original character roster
@@ -72,9 +71,6 @@ export const CHARACTERS = {
   },
 };
 
-/* Phase 11–20 roster: merged in place so existing legends and saves are untouched. */
-Object.assign(CHARACTERS, EXPANSION_CHARACTERS);
-
 export const CHARACTER_LIST = Object.values(CHARACTERS);
 
 /* Per-character synth voices: the same note sounds different depending on who sings it. */
@@ -89,9 +85,6 @@ export const CHARACTER_VOICES = {
   glitch:{ wave: 'square',   root: 55, filter: 2400, vibrato: 9, gain: 0.65 },
   gold:  { wave: 'sawtooth', root: 67, filter: 2800, vibrato: 5, gain: 0.9 },
 };
-
-/* Each expansion legend gets a distinct synthesized voice profile. */
-Object.assign(CHARACTER_VOICES, EXPANSION_VOICES);
 
 /* ---------- low level helpers ---------- */
 const OUTLINE = 'rgba(18, 9, 32, 0.9)';
@@ -213,77 +206,6 @@ function drawHairBack(ctx, cfg, t, anim) {
       for (const [x, y, w, h] of cells) ctx.strokeRect(x, y, w, h);
       break;
     }
-    case 'ponytail':
-      ctx.beginPath();
-      ctx.ellipse(0, -10, 43, 40, 0, Math.PI, TAU);
-      ctx.fillStyle = cfg.hairDark; ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(26, -38);
-      ctx.bezierCurveTo(66, -16, 70 + sway, 42, 44 + sway, 88);
-      ctx.bezierCurveTo(38, 54, 26, 24, 8, -6);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      break;
-    case 'mohawk': {
-      ctx.beginPath();
-      ctx.ellipse(0, -12, 40, 36, 0, Math.PI, TAU);
-      ctx.fillStyle = cfg.hairDark; ctx.fill();
-      const crest = [[-30,-34],[-22,-62],[-10,-40],[-2,-78],[10,-42],[22,-66],[30,-34]];
-      ctx.beginPath(); ctx.moveTo(crest[0][0], crest[0][1]);
-      for (const [x, y] of crest) ctx.lineTo(x, y);
-      ctx.closePath(); ctx.fillStyle = cfg.hair; ctx.fill(); ctx.stroke();
-      break;
-    }
-    case 'bob':
-      ctx.beginPath();
-      ctx.moveTo(-46, -18);
-      ctx.bezierCurveTo(-52, 26, -44, 46 + sway, -20, 48);
-      ctx.quadraticCurveTo(0, 52, 20, 48);
-      ctx.bezierCurveTo(44, 46, 52, 26, 46, -18);
-      ctx.closePath(); ctx.fillStyle = cfg.hairDark; ctx.fill(); ctx.stroke();
-      break;
-    case 'braids':
-      ctx.beginPath(); ctx.ellipse(0, -14, 44, 40, 0, Math.PI, TAU);
-      ctx.fillStyle = cfg.hairDark; ctx.fill();
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(s * 30, -8);
-        ctx.bezierCurveTo(s * 48, 30, s * 38, 72, s * 30, 96);
-        ctx.bezierCurveTo(s * 24, 70, s * 20, 34, s * 10, -4);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        for (let i = 0; i < 4; i++) {
-          ctx.strokeStyle = hexToRgba(cfg.hair, 0.65); ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.ellipse(s * 32, 8 + i * 20, 7, 10, s * 0.25, 0, Math.PI); ctx.stroke();
-        }
-      }
-      break;
-    case 'wavy':
-      ctx.beginPath();
-      ctx.moveTo(-40, -24);
-      ctx.bezierCurveTo(-58, 10, -54, 54, -42, 84);
-      ctx.quadraticCurveTo(-24, 96, -8, 82);
-      ctx.quadraticCurveTo(6, 96, 24, 82);
-      ctx.bezierCurveTo(52, 54, 56, 8, 40, -24);
-      ctx.closePath(); ctx.fillStyle = cfg.hairDark; ctx.fill(); ctx.stroke();
-      for (let i = 0; i < 4; i++) {
-        ctx.strokeStyle = hexToRgba(cfg.hair, 0.45); ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-34 + i * 20, -16);
-        ctx.quadraticCurveTo(-44 + i * 22, 34, -28 + i * 18, 74); ctx.stroke();
-      }
-      break;
-    case 'helmet': {
-      const hg = ctx.createLinearGradient(0, -54, 0, 42);
-      hg.addColorStop(0, shade(cfg.hair, 24));
-      hg.addColorStop(1, cfg.hairDark);
-      ctx.beginPath(); ctx.ellipse(0, -12, 46, 44, 0, Math.PI, TAU);
-      ctx.fillStyle = hg; ctx.fill(); ctx.stroke();
-      for (const s of [-1, 1]) outlinedRound(ctx, s * 38 - 8, -12, 16, 26, 7, cfg.hairDark);
-      break;
-    }
-    case 'halo':
-    case 'beanie':
-    case 'undercut':
     default:
       ctx.beginPath();
       ctx.ellipse(0, -16, 44, 40, 0, Math.PI, TAU);
@@ -370,79 +292,6 @@ function drawHairFront(ctx, cfg, t) {
       }
       break;
     }
-    case 'ponytail':
-    case 'wavy':
-    case 'bob': {
-      ctx.beginPath();
-      ctx.moveTo(-44, -20);
-      ctx.quadraticCurveTo(-38, -52, 0, -54);
-      ctx.quadraticCurveTo(40, -50, 44, -18);
-      ctx.quadraticCurveTo(26, -34, 8, -28);
-      ctx.quadraticCurveTo(-14, -40, -44, -20);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = shade(cfg.hair, 20);
-      ctx.beginPath();
-      ctx.moveTo(6, -50); ctx.quadraticCurveTo(32, -40, 42, -18);
-      ctx.quadraticCurveTo(22, -32, 6, -28); ctx.closePath(); ctx.fill();
-      break;
-    }
-    case 'mohawk': {
-      const crest = [[-26,-30],[-20,-58],[-8,-38],[0,-70],[10,-40],[20,-60],[28,-30]];
-      ctx.beginPath(); ctx.moveTo(crest[0][0], crest[0][1]);
-      for (const [x, y] of crest) ctx.lineTo(x, y);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      break;
-    }
-    case 'braids': {
-      ctx.beginPath();
-      ctx.moveTo(-44, -20);
-      ctx.quadraticCurveTo(-34, -54, 2, -54);
-      ctx.quadraticCurveTo(38, -50, 44, -18);
-      ctx.quadraticCurveTo(18, -30, 0, -24);
-      ctx.quadraticCurveTo(-20, -30, -44, -20);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      break;
-    }
-    case 'helmet': {
-      const hg = ctx.createLinearGradient(-40, -52, 40, -10);
-      hg.addColorStop(0, shade(cfg.hair, 30));
-      hg.addColorStop(0.5, cfg.hair);
-      hg.addColorStop(1, cfg.hairDark);
-      ctx.beginPath(); ctx.ellipse(0, -28, 46, 32, 0, Math.PI, TAU);
-      ctx.fillStyle = hg; ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = cfg.accent; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(-34, -26); ctx.quadraticCurveTo(0, -46, 34, -26); ctx.stroke();
-      break;
-    }
-    case 'beanie': {
-      ctx.beginPath();
-      ctx.ellipse(0, -32, 45, 31, 0, Math.PI, TAU);
-      ctx.fillStyle = cfg.accent; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = shade(cfg.accent, -22);
-      ctx.fillRect(-45, -34, 90, 9);
-      ctx.beginPath(); ctx.arc(0, -62, 7, 0, TAU); ctx.fillStyle = cfg.accent; ctx.fill(); ctx.stroke();
-      break;
-    }
-    case 'undercut': {
-      ctx.beginPath();
-      ctx.moveTo(-42, -22);
-      ctx.quadraticCurveTo(-34, -52, 8, -52);
-      ctx.quadraticCurveTo(42, -46, 42, -22);
-      ctx.quadraticCurveTo(18, -36, 4, -30);
-      ctx.quadraticCurveTo(-18, -32, -42, -22);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      break;
-    }
-    case 'halo': {
-      ctx.beginPath();
-      ctx.moveTo(-44, -20);
-      ctx.quadraticCurveTo(-38, -54, 2, -56);
-      ctx.quadraticCurveTo(40, -52, 44, -18);
-      ctx.quadraticCurveTo(20, -34, 0, -28);
-      ctx.quadraticCurveTo(-22, -36, -44, -20);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      break;
-    }
     default: {
       ctx.beginPath();
       ctx.arc(0, -14, 44, Math.PI * 1.05, Math.PI * 1.95);
@@ -492,74 +341,6 @@ function drawAccessory(ctx, cfg, t) {
     ctx.strokeStyle = cfg.accent; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(8, -48); ctx.quadraticCurveTo(24, -82, 40, -80); ctx.stroke();
     ellipse(ctx, 40, -80, 6, 6, cfg.accent);
-  } else if (acc === 'earring') {
-    for (const s of [-1, 1]) {
-      ctx.strokeStyle = cfg.accent; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(s * 41, 14, 6, 0, TAU); ctx.stroke();
-      ellipse(ctx, s * 41, 22, 3, 5, cfg.accent);
-    }
-  } else if (acc === 'mask') {
-    ctx.fillStyle = hexToRgba(cfg.shirt2, 0.92);
-    ctx.strokeStyle = cfg.accent; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(-34, -18, 68, 34, 12); ctx.fill(); ctx.stroke();
-    for (const s of [-1, 1]) {
-      ctx.beginPath(); ctx.ellipse(s * 16, -2, 8, 6, 0, 0, TAU);
-      ctx.fillStyle = cfg.accent; ctx.fill();
-    }
-    ctx.strokeStyle = hexToRgba(cfg.accent, 0.55); ctx.lineWidth = 1.5;
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath(); ctx.moveTo(-24 + i * 22, 10); ctx.lineTo(-16 + i * 22, 10); ctx.stroke();
-    }
-  } else if (acc === 'scarf') {
-    ctx.fillStyle = cfg.accent;
-    ctx.beginPath(); ctx.ellipse(0, 34, 30, 11, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(18, 38); ctx.quadraticCurveTo(30, 66, 16, 82);
-    ctx.lineTo(4, 76); ctx.quadraticCurveTo(16, 58, 6, 38); ctx.closePath(); ctx.fill();
-  } else if (acc === 'monocle') {
-    ctx.strokeStyle = cfg.accent; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.arc(18, -4, 12, 0, TAU); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(26, 8); ctx.quadraticCurveTo(34, 28, 28, 42); ctx.stroke();
-  } else if (acc === 'halo') {
-    ctx.strokeStyle = hexToRgba(cfg.accent, 0.9); ctx.lineWidth = 4;
-    ctx.shadowColor = cfg.accent; ctx.shadowBlur = 16;
-    ctx.beginPath(); ctx.ellipse(0, -70, 30, 9, 0, 0, TAU); ctx.stroke();
-    ctx.shadowBlur = 0;
-  } else if (acc === 'vr') {
-    ctx.fillStyle = 'rgba(8,12,26,0.92)';
-    ctx.strokeStyle = cfg.accent; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(-40, -18, 80, 30, 12); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = cfg.accent;
-    for (const s of [-1, 1]) {
-      ctx.beginPath(); ctx.arc(s * 18, -3, 7, 0, TAU); ctx.fill();
-    }
-  } else if (acc === 'veil') {
-    ctx.fillStyle = hexToRgba(cfg.accent, 0.18);
-    ctx.strokeStyle = hexToRgba(cfg.accent, 0.5); ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-40, -30); ctx.quadraticCurveTo(-58, 26, -30, 68);
-    ctx.quadraticCurveTo(0, 82, 30, 68);
-    ctx.quadraticCurveTo(58, 26, 40, -30);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (acc === 'chain') {
-    ctx.strokeStyle = cfg.accent; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 34, 26, 0.2, Math.PI - 0.2); ctx.stroke();
-    for (let i = 0; i < 5; i++) {
-      const a = 0.5 + i * 0.52;
-      ellipse(ctx, Math.cos(a) * 26, 34 + Math.sin(a) * 26, 3, 3, cfg.accent);
-    }
-  } else if (acc === 'star') {
-    const px = 30, py = -44;
-    ctx.fillStyle = cfg.accent;
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI / 2 + (i / 10) * TAU;
-      const r = i % 2 ? 4 : 9;
-      const x = px + Math.cos(a) * r, y = py + Math.sin(a) * r;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 }
 
@@ -709,45 +490,33 @@ function drawHeadLocal(ctx, cfg, t, anim, seed = 0) {
 }
 
 /* ---------- full body ---------- */
-function stretchArm(pts, arm) {
-  if (!arm || arm === 1) return pts;
-  const [bx, by] = pts[0];
-  return pts.map(([x, y], i) => i === 0 ? [x, y] : [bx + (x - bx) * arm, by + (y - by) * arm]);
-}
-
-function poseHands(dir, t, singing, arm = 1, motion = {}) {
-  const sway = Math.sin(t * 2.6 * (motion.speed || 1)) * 2.5 * (motion.sway ? motion.sway / 2.2 : 1);
-  let hands;
+function poseHands(dir, t, singing) {
+  const sway = Math.sin(t * 2.6) * 2.5;
   switch (dir) {
     case 0:
-      hands = { L: [[-30, -140], [-62, -138], [-84, -120]], R: [[30, -140], [48, -126], [26, -110]] };
-      break;
+      return { L: [[-30, -140], [-62, -138], [-84, -120]], R: [[30, -140], [48, -126], [26, -110]] };
     case 3:
-      hands = { L: [[-30, -140], [-46, -128], [-18, -108]], R: [[30, -140], [64, -140], [88, -122]] };
-      break;
+      return { L: [[-30, -140], [-46, -128], [-18, -108]], R: [[30, -140], [64, -140], [88, -122]] };
     case 1:
-      hands = { L: [[-30, -140], [-44, -116], [-12, -94]], R: [[30, -140], [48, -118], [22, -92]] };
-      break;
+      return { L: [[-30, -140], [-44, -116], [-12, -94]], R: [[30, -140], [48, -118], [22, -92]] };
     case 2:
-      hands = { L: [[-30, -140], [-54, -172], [-48, -206 + sway]], R: [[30, -140], [56, -176], [54, -212 - sway]] };
-      break;
+      return { L: [[-30, -140], [-54, -172], [-48, -206 + sway]], R: [[30, -140], [56, -176], [54, -212 - sway]] };
     default:
-      hands = { L: [[-30, -140], [-42, -112], [-40 + sway, -84]], R: [[30, -140], [44, -114], [42 - sway, -86]] };
+      return { L: [[-30, -140], [-42, -112], [-40 + sway, -84]], R: [[30, -140], [44, -114], [42 - sway, -86]] };
   }
-  return { L: stretchArm(hands.L, arm), R: stretchArm(hands.R, arm) };
 }
 
-function victoryHands(kind, t, arm = 1, motion = {}) {
-  const sway = Math.sin(t * 3.2 * (motion.speed || 1)) * 4;
+function victoryHands(kind, t) {
+  const sway = Math.sin(t * 3.2) * 4;
   if (kind > 0) {
     return {
-      L: stretchArm([[-30, -140], [-58, -172], [-46 + sway, -214]], arm),
-      R: stretchArm([[30, -140], [58, -172], [46 - sway, -214]], arm),
+      L: [[-30, -140], [-58, -172], [-46 + sway, -214]],
+      R: [[30, -140], [58, -172], [46 - sway, -214]],
     };
   }
   return {
-    L: stretchArm([[-30, -140], [-46, -104], [-32 + sway * 0.5, -72]], arm),
-    R: stretchArm([[30, -140], [46, -104], [32 - sway * 0.5, -72]], arm),
+    L: [[-30, -140], [-46, -104], [-32 + sway * 0.5, -72]],
+    R: [[30, -140], [46, -104], [32 - sway * 0.5, -72]],
   };
 }
 
@@ -761,13 +530,9 @@ export function drawCharacter(ctx, charId, x, y, scale, facing, anim = {}) {
   const hurt = clamp(anim.hurt || 0, 0, 1);
   const bounce = anim.bounce || 0;
   const seed = (hashString(charId) % 100) / 100;
-  const motion = cfg.motion || {};
-  const mSpeed = motion.speed || 1;
-  const mSway = motion.sway || 2.2;
-  const mHop = motion.hop || 9;
-  const victoryHop = victory > 0 ? Math.abs(Math.sin(t * 5.4 * mSpeed)) * mHop : 0;
-  const bob = Math.sin(t * 2.7 * mSpeed + seed * 6) * mSway + bounce * 4 + victoryHop + (victory < 0 ? -5 : 0);
-  const lean = (dir === 0 ? -0.05 : dir === 3 ? 0.05 : 0) + Math.sin(t * 1.9 * mSpeed + seed) * 0.012
+  const victoryHop = victory > 0 ? Math.abs(Math.sin(t * 5.4)) * 9 : 0;
+  const bob = Math.sin(t * 2.7 + seed * 6) * 2.2 + bounce * 4 + victoryHop + (victory < 0 ? -5 : 0);
+  const lean = (dir === 0 ? -0.05 : dir === 3 ? 0.05 : 0) + Math.sin(t * 1.9 + seed) * 0.012
     + victory * 0.035 + (victory < 0 ? -0.08 : 0);
   const shakeX = hurt > 0 ? Math.sin(t * 46) * 4 * hurt : 0;
 
@@ -848,66 +613,6 @@ export function drawCharacter(ctx, charId, x, y, scale, facing, anim = {}) {
     outlinedRound(ctx, -24, -104, 48, 26, 10, cfg.shirt2, OUTLINE, 3);
     ctx.fillStyle = cfg.accent;
     ctx.fillRect(-3, -112, 6, 20);
-  } else if (cfg.outfit === 'suit') {
-    outlinedRound(ctx, -34, -150, 68, 88, 18, cfg.shirt);
-    ctx.fillStyle = cfg.shirt2;
-    ctx.beginPath(); ctx.moveTo(-34, -146); ctx.lineTo(-4, -130); ctx.lineTo(-16, -64); ctx.lineTo(-34, -60); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(34, -146); ctx.lineTo(4, -130); ctx.lineTo(16, -64); ctx.lineTo(34, -60); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = cfg.accent;
-    ctx.beginPath(); ctx.moveTo(0, -126); ctx.lineTo(9, -108); ctx.lineTo(0, -62); ctx.lineTo(-9, -108); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = cfg.shirt2; ctx.fillRect(-34, -78, 68, 9);
-  } else if (cfg.outfit === 'kimono') {
-    ctx.beginPath();
-    ctx.moveTo(-28, -148);
-    ctx.quadraticCurveTo(-38, -104, -46, -58);
-    ctx.quadraticCurveTo(0, -44, 46, -58);
-    ctx.quadraticCurveTo(38, -104, 28, -148);
-    ctx.closePath(); ctx.fillStyle = cfg.shirt; ctx.fill();
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; ctx.stroke();
-    ctx.fillStyle = cfg.shirt2;
-    ctx.beginPath(); ctx.moveTo(-46, -76); ctx.lineTo(46, -76); ctx.lineTo(44, -64); ctx.lineTo(-44, -64); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = cfg.accent; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-22, -146); ctx.lineTo(0, -98); ctx.lineTo(22, -146); ctx.stroke();
-    ctx.fillStyle = hexToRgba(cfg.accent, 0.35);
-    for (let i = 0; i < 4; i++) ellipse(ctx, -26 + i * 17, -118 + (i % 2) * 12, 4, 4, cfg.accent);
-  } else if (cfg.outfit === 'punk') {
-    outlinedRound(ctx, -35, -150, 70, 90, 16, cfg.shirt);
-    ctx.fillStyle = cfg.shirt2;
-    ctx.fillRect(-35, -146, 15, 82);
-    ctx.fillRect(20, -146, 15, 82);
-    ctx.strokeStyle = cfg.accent; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, -128); ctx.lineTo(0, -66); ctx.stroke();
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = cfg.accent;
-      ctx.beginPath();
-      ctx.moveTo(-38, -140 + i * 18); ctx.lineTo(-48, -134 + i * 18); ctx.lineTo(-38, -128 + i * 18); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(38, -140 + i * 18); ctx.lineTo(48, -134 + i * 18); ctx.lineTo(38, -128 + i * 18); ctx.fill();
-    }
-  } else if (cfg.outfit === 'royal') {
-    ctx.beginPath();
-    ctx.moveTo(-30, -150);
-    ctx.lineTo(-40, -96); ctx.lineTo(-46, -58);
-    ctx.lineTo(46, -58); ctx.lineTo(40, -96); ctx.lineTo(30, -150);
-    ctx.closePath(); ctx.fillStyle = cfg.shirt; ctx.fill();
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; ctx.stroke();
-    ctx.fillStyle = cfg.shirt2;
-    ctx.beginPath(); ctx.moveTo(-28, -142); ctx.lineTo(28, -142); ctx.lineTo(24, -104); ctx.lineTo(0, -94); ctx.lineTo(-24, -104); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = cfg.accent; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-44, -62); ctx.lineTo(44, -62); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-20, -146); ctx.lineTo(0, -116); ctx.lineTo(20, -146); ctx.stroke();
-    ellipse(ctx, 0, -108, 6, 6, cfg.accent);
-  } else if (cfg.outfit === 'ghost') {
-    ctx.globalAlpha = 0.82;
-    ctx.beginPath();
-    ctx.moveTo(-30, -148);
-    ctx.quadraticCurveTo(-42, -90, -38, -40);
-    ctx.quadraticCurveTo(-20, -30, 0, -40);
-    ctx.quadraticCurveTo(20, -30, 38, -40);
-    ctx.quadraticCurveTo(42, -90, 30, -148);
-    ctx.closePath(); ctx.fillStyle = cfg.shirt; ctx.fill();
-    ctx.strokeStyle = hexToRgba(cfg.accent, 0.65); ctx.lineWidth = 3; ctx.stroke();
-    ctx.globalAlpha = 1;
   } else {
     outlinedRound(ctx, -34, -150, 68, 88, 24, cfg.shirt);
     // jacket panels
@@ -929,8 +634,7 @@ export function drawCharacter(ctx, charId, x, y, scale, facing, anim = {}) {
   }
 
   // arms
-  const armScale = motion.arm || 1;
-  const hands = victory > 0 ? victoryHands(1, t, armScale, motion) : victory < 0 ? victoryHands(-1, t, armScale, motion) : poseHands(dir, t, sing, armScale, motion);
+  const hands = victory > 0 ? victoryHands(1, t) : victory < 0 ? victoryHands(-1, t) : poseHands(dir, t, sing);
   const sleeve = cfg.outfit === 'armor' ? shade(cfg.shirt, -12) : cfg.shirt;
   for (const side of ['L', 'R']) {
     const pts = hands[side];
