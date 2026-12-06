@@ -1,5 +1,5 @@
 import { safeStorageGet, safeStorageSet, clamp } from './util.js';
-import { SONGS } from './songs.js';
+import { DIFFICULTIES, SONGS } from './songs.js';
 
 const KEY = 'rhythm-legends-save-v1';
 
@@ -73,7 +73,7 @@ export function getBest(save, songId, diff) {
 
 export function songStars(save, songId) {
   let stars = 0;
-  for (const d of ['easy', 'normal', 'hard', 'expert']) {
+  for (const d of DIFFICULTIES) {
     const b = getBest(save, songId, d);
     if (b) stars = Math.max(stars, b.stars || 0);
   }

@@ -76,6 +76,11 @@
             <span class="nav-copy"><b>Beatmap Studio</b><small>Create and share your own charts</small></span>
             <span class="nav-arrow">›</span>
           </button>
+          <button class="nav-btn nav-practice" id="btn-practice-menu">
+            <span class="nav-icon"><svg><use href="#i-star"/></svg></span>
+            <span class="nav-copy"><b>Practice</b><small>No-fail training on the freeplay chart</small></span>
+            <span class="nav-arrow">›</span>
+          </button>
           <button class="nav-btn nav-legends" data-go="legends">
             <span class="nav-icon"><svg><use href="#i-star"/></svg></span>
             <span class="nav-copy"><b>Legends</b><small>Characters, stages and unlocks</small></span>
@@ -84,6 +89,11 @@
           <button class="nav-btn nav-options" data-go="options">
             <span class="nav-icon"><svg><use href="#i-gear"/></svg></span>
             <span class="nav-copy"><b>Options</b><small>Tune the beat to your style</small></span>
+            <span class="nav-arrow">›</span>
+          </button>
+          <button class="nav-btn nav-credits" data-go="credits">
+            <span class="nav-icon"><svg><use href="#i-note"/></svg></span>
+            <span class="nav-copy"><b>Credits</b><small>Original game soundtrack and team</small></span>
             <span class="nav-arrow">›</span>
           </button>
         </nav>
@@ -172,7 +182,11 @@
             <h3>Build your own legend</h3>
             <p>Place arrows on a 16th-note grid, preview the beat, then take it to the stage. Your songs are saved on this device.</p>
           </div>
-          <button class="btn btn-primary btn-xl" id="btn-new-song"><span class="plus">+</span><span>New Song</span></button>
+          <div class="editor-hero-actions">
+            <input id="ed-import-audio" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" hidden />
+            <button class="btn btn-ghost btn-xl" id="btn-import-audio"><svg><use href="#i-note"/></svg><span>Import Audio</span></button>
+            <button class="btn btn-primary btn-xl" id="btn-new-song"><span class="plus">+</span><span>New Song</span></button>
+          </div>
         </div>
         <div class="custom-song-list" id="custom-song-list"></div>
       </div>
@@ -259,6 +273,18 @@
           <p><b>Touch:</b> Tap the four arrow pads at the bottom. Keep your thumb held for golden hold notes.</p>
           <p>Hit arrows as they cross the receptors. Perfect timing builds combo and health. Miss too many and the crowd turns on you.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-credits">
+      <header class="page-head">
+        <button class="back-btn" data-go="menu"><svg><use href="#i-back"/></svg><span>Menu</span></button>
+        <div class="page-title"><span class="eyebrow">Made for the neon stage</span><h2>Credits</h2></div>
+      </header>
+      <div class="options-grid">
+        <div class="option-card help-card"><h3>RHYTHM LEGENDS</h3><p>An original browser rhythm game built with Canvas and the Web Audio API.</p></div>
+        <div class="option-card help-card"><h3>Design &amp; Development</h3><p>Original interface, characters, stages, charts, systems and procedural soundtrack.</p></div>
+        <div class="option-card help-card"><h3>Audio</h3><p>Every built-in song is synthesized live; no external music files are required.</p></div>
       </div>
     </section>
 
